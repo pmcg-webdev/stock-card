@@ -38,4 +38,15 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class);
     }
+
+    // Helper Methods
+    public function isUserEligible(): bool
+    {
+        return !$this->trashed()
+            && filled($this->email)
+            && filled($this->password)
+            && in_array($this->role?->code, [
+                Role::ADMIN, Role::SUPERVISOR, Role::ENCODER,
+            ], true);
+    }
 }
