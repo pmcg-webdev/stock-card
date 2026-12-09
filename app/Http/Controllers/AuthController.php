@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AuditAction;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -23,7 +25,7 @@ class AuthController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request, AuditLogger $logger)
     {
         $credentials = $request->validate([
             'email' => ['required', 'email', 'max:255'],
@@ -54,8 +56,16 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($key);
-
         $request->session()->regenerate();
+
+        // Record Activity Log
+        $logger->record(
+            $request->user(),
+            AuditAction::AuthLogin,
+            'Signed in to the system.',
+            'users',
+            $request->user()->id
+        );
 
         return redirect()->intended('/');
     }
@@ -63,12 +73,21 @@ class AuthController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request)
+    public function destroy(Request $request, AuditLogger $logger)
     {
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        // Record Activity Log
+        $logger->record(
+            $request->user(),
+            AuditAction::AuthLogout,
+            'Signed out to the system.',
+            'users',
+            $request->user()->id
+        );
 
         return redirect()->route('login');
     }
