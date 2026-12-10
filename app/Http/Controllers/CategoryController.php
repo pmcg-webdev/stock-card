@@ -101,17 +101,11 @@ class CategoryController extends Controller
     public function destroy(Request $request, Category $category, AuditLogger $logger)
     {
         DB::transaction(function () use ($request, $category, $logger) {
-            // Temporary dependency check until Product Management.
-            if (
-                Schema::hasTable('products')
-                && DB::table('products')
-                    ->where('category_id', $category->id)
-                    ->exists()
-            ) {
-                throw ValidationException::withMessages([
-                    'category' => 'This category is associated with existing products.',
-                ]);
-            }
+            abort_if(
+                $category->products()->withTrashed()->exists(),
+                409,
+                'You cannot remove a category that is referenced by products.'
+            );
 
             $category->delete();
 

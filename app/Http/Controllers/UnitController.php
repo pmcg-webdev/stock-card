@@ -67,6 +67,12 @@ class UnitController extends Controller
                 return;
             }
 
+            abort_if(
+                $unit->isDirty('name') && $unit->products()->withTrashed()->exists(),
+                409,
+                'Cannot rename a unit that is referenced by products.'
+            );
+
             $changes = [];
 
             foreach ($unit->getDirty() as $field => $value) {
@@ -97,6 +103,12 @@ class UnitController extends Controller
     public function destroy(Request $request, Unit $unit, AuditLogger $logger)
     {
         DB::transaction(function () use ($request, $unit, $logger) {
+        abort_if(
+                $unit->products()->withTrashed()->exists(),
+                409,
+                'You cannot remove a unit that is referenced by products.'
+            );
+
             $unit->delete();
 
             $logger->record(
