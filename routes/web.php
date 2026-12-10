@@ -1,12 +1,17 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\UserController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-// AUTH
+/*
+-------------------------------------------------------------
+User Authentication
+-------------------------------------------------------------
+*/
 Route::middleware('guest')->group(function () {
     Route::get('/login',  [AuthController::class, 'index'])->name('login');
     Route::post('/login', [AuthController::class, 'store'])->name('login.store');
@@ -14,8 +19,14 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
-// MODULES
+
+/*
+-------------------------------------------------------------
+Application Routes
+-------------------------------------------------------------
+*/
 Route::middleware(['auth', 'role'])->group(function () {
+    // -- Root (Temporary - might be a dashboard placement) --
     Route::get('/', function () {
         return Inertia::render("Welcome", [
             "name" => "World",
@@ -23,7 +34,8 @@ Route::middleware(['auth', 'role'])->group(function () {
         ]);
     })->name('home');
 
-    // Maintenance
+
+    // -- Maintenance --
     Route::middleware(['auth', 'role:ADMIN'])->group(function () {
         Route::apiResource('users', UserController::class)->withTrashed(['show']);
         
@@ -31,4 +43,15 @@ Route::middleware(['auth', 'role'])->group(function () {
             ->withTrashed()
             ->name('users.restore');
     });
+
+    Route::middleware('role:ADMIN,SUPERVISOR')->group(function () {
+        Route::apiResource('categories', CategoryController::class)->withTrashed(['show']);
+
+        Route::patch('/categories/{category}/restore', [CategoryController::class, 'restore'])
+            ->withTrashed()
+            ->name('categories.restore');
+    });
+
+
+    // -- Transaction --
 });
