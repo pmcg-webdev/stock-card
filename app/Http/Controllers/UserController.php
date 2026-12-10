@@ -84,6 +84,7 @@ class UserController extends Controller
         // Prevent users from changing their own role.
         if (
             $request->user()->is($user)
+            && isset($data['role_id'])
             && (int) $data['role_id'] !== (int) $user->role_id
         ) {
             throw ValidationException::withMessages([

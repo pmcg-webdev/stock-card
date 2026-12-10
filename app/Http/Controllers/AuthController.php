@@ -75,6 +75,8 @@ class AuthController extends Controller
      */
     public function destroy(Request $request, AuditLogger $logger)
     {
+        $user = $request->user();
+
         Auth::logout();
 
         $request->session()->invalidate();
@@ -82,11 +84,11 @@ class AuthController extends Controller
 
         // Record Activity Log
         $logger->record(
-            $request->user(),
+            $user,
             AuditAction::AuthLogout,
             'Signed out to the system.',
             'users',
-            $request->user()->id
+            $user->id
         );
 
         return redirect()->route('login');
