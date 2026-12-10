@@ -3,12 +3,14 @@
 namespace App\Http\Requests;
 
 use App\Models\Category;
+use App\Models\Product;
 use App\Models\Role;
 use App\Models\TrackingType;
 use App\Models\Unit;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 use Str;
 
 class StoreProductRequest extends FormRequest
@@ -57,12 +59,37 @@ class StoreProductRequest extends FormRequest
         ];
     }
 
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $duplicate = Product::withTrashed()
+                    ->where('code', $this->input('code'))
+                    ->where('description', $this->input('description'))
+                    ->where('unit_id', $this->input('unit_id'))
+                    ->where('tracking_type_id', $this->input('tracking_type_id'))
+                    ->exists();
+
+                if ($duplicate) {
+                    $validator->errors()->add(
+                        'code',
+                        'A product with the same code, description, unit, and tracking type already exists.'
+                    );
+                }
+            },
+        ];
+    }
+
     /*
     -------------------------------------------------------------
     Helpers
     -------------------------------------------------------------
     */
-    protected function checkValidation(): void
+    protected function prepareForValidation(): void
     {
         if (is_string($this->input('code'))) {
             $this->merge([

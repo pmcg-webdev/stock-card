@@ -103,7 +103,7 @@ class UnitController extends Controller
     public function destroy(Request $request, Unit $unit, AuditLogger $logger)
     {
         DB::transaction(function () use ($request, $unit, $logger) {
-        abort_if(
+            abort_if(
                 $unit->products()->withTrashed()->exists(),
                 409,
                 'You cannot remove a unit that is referenced by products.'

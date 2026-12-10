@@ -3,11 +3,13 @@
 namespace App\Http\Requests;
 
 use App\Models\Category;
+use App\Models\Product;
 use App\Models\Role;
 use App\Models\TrackingType;
 use App\Models\Unit;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Str;
 
@@ -60,12 +62,48 @@ class UpdateProductRequest extends FormRequest
         ];
     }
 
+    public function after(): array
+    {
+        return [
+            function (\Illuminate\Validation\Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $product = $this->route('product');
+
+                $duplicate = Product::withTrashed()
+                    ->where('id', '!=', $product->id)
+                    ->where('code', $this->input(
+                        'code', $product->code
+                    ))
+                    ->where('description', $this->input(
+                        'description', $product->description
+                    ))
+                    ->where('unit_id', $this->input(
+                        'unit_id', $product->unit_id
+                    ))
+                    ->where('tracking_type_id', $this->input(
+                        'tracking_type_id', $product->tracking_type_id
+                    ))
+                    ->exists();
+
+                if ($duplicate) {
+                    $validator->errors()->add(
+                        'code',
+                        'A product with the same code, description, unit, and tracking type already exists.'
+                    );
+                }
+            },
+        ];
+    }
+
     /*
     -------------------------------------------------------------
     Helpers
     -------------------------------------------------------------
     */
-    protected function checkValidation(): void
+    protected function prepareForValidation(): void
     {
         if (is_string($this->input('code'))) {
             $this->merge([

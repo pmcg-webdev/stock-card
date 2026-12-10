@@ -25,6 +25,7 @@ class ProductController extends Controller
             'category_id' => ['nullable', 'integer', 'min:1'],
             'unit_id' => ['nullable', 'integer', 'min:1'],
             'tracking_type_id' => ['nullable', 'integer', 'min:1'],
+            'requires_expiry' => ['nullable', 'boolean'],
             'status' => [
                 'nullable',
                 Rule::in(['active', 'retired', 'all']),
@@ -50,7 +51,7 @@ class ProductController extends Controller
             });
         }
 
-        foreach (['category_id', 'unit_id', 'tracking_type_id'] as $field) {
+        foreach (['category_id', 'unit_id', 'tracking_type_id', 'requires_expiry'] as $field) {
             if (isset($filters[$field])) {
                 $query->where($field, $filters[$field]);
             }
