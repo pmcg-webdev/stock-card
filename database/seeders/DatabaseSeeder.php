@@ -19,6 +19,8 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             UserSeeder::class,
             TrackingTypeSeeder::class,
+            CategorySeeder::class,
+            UnitSeeder::class,
         ]);
     }
 }
