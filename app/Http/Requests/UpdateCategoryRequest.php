@@ -31,10 +31,6 @@ class UpdateCategoryRequest extends FormRequest
         $category = $this->route('category');
 
         return [
-            'code' => [
-                'sometimes', 'required', 'string', 'max:100',
-                Rule::unique(Category::class)->ignore($category),
-            ],
             'name' => [
                 'sometimes', 'required', 'string', 'max:255',
                 Rule::unique(Category::class)->ignore($category),

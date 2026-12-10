@@ -28,10 +28,6 @@ class StoreCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => [
-                'required', 'string', 'max:100',
-                Rule::unique(Category::class),
-            ],
             'name' => [
                 'required', 'string', 'max:255',
                 Rule::unique(Category::class),
