@@ -17,6 +17,12 @@ enum AuditAction: string
     case CategoryRemoved = 'category.removed';
     case CategoryRestored = 'category.restored';
 
+    case UnitCreated = 'unit.created';
+    case UnitUpdated = 'unit.updated';
+    case UnitRemoved = 'unit.removed';
+    case UnitRestored = 'unit.restored';
+
+
     public function label(): string
     {
         return match ($this) {
@@ -32,6 +38,11 @@ enum AuditAction: string
             self::CategoryUpdated =>  'Category Updated',
             self::CategoryRemoved =>  'Category Removed',
             self::CategoryRestored => 'Category Restored',
+
+            self::UnitCreated =>  'Unit Created',
+            self::UnitUpdated =>  'Unit Updated',
+            self::UnitRemoved =>  'Unit Retired',
+            self::UnitRestored => 'Unit Restored',
         };
     }
 

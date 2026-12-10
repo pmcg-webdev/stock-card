@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,7 @@ Route::middleware(['auth', 'role'])->group(function () {
 
     // -- Maintenance --
     Route::middleware(['auth', 'role:ADMIN'])->group(function () {
+        // User Accounts
         Route::apiResource('users', UserController::class)->withTrashed(['show']);
         
         Route::patch('/users/{user}/restore', [UserController::class, 'restore'])
@@ -44,12 +46,20 @@ Route::middleware(['auth', 'role'])->group(function () {
             ->name('users.restore');
     });
 
-    Route::middleware('role:ADMIN,SUPERVISOR')->group(function () {
+    Route::middleware(['auth', 'role:ADMIN,SUPERVISOR'])->group(function () {
+        // Categories
         Route::apiResource('categories', CategoryController::class)->withTrashed(['show']);
 
-        Route::patch('/categories/{category}/restore', [CategoryController::class, 'restore'])
-            ->withTrashed()
-            ->name('categories.restore');
+        Route::patch('/categories/{category}/restore', [
+            CategoryController::class, 'restore',
+        ])->withTrashed()->name('categories.restore');
+
+        // Units
+        Route::apiResource('units', UnitController::class)->withTrashed(['show']);
+
+        Route::patch('/units/{unit}/restore', [
+            UnitController::class, 'restore',
+        ])->withTrashed()->name('units.restore');
     });
 
 
