@@ -22,6 +22,11 @@ enum AuditAction: string
     case UnitRemoved = 'unit.removed';
     case UnitRestored = 'unit.restored';
 
+    case ProductCreated = 'product.created';
+    case ProductUpdated = 'product.updated';
+    case ProductRemoved = 'product.removed';
+    case ProductRestored = 'product.restored';
+
 
     public function label(): string
     {
@@ -41,8 +46,13 @@ enum AuditAction: string
 
             self::UnitCreated =>  'Unit Created',
             self::UnitUpdated =>  'Unit Updated',
-            self::UnitRemoved =>  'Unit Retired',
+            self::UnitRemoved =>  'Unit Removed',
             self::UnitRestored => 'Unit Restored',
+
+            self::ProductCreated => 'Product Created',
+            self::ProductUpdated => 'Product Updated',
+            self::ProductRemoved => 'Product Removed',
+            self::ProductRestored => 'Product Restored',
         };
     }
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use Illuminate\Foundation\Application;
@@ -60,6 +61,13 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::patch('/units/{unit}/restore', [
             UnitController::class, 'restore',
         ])->withTrashed()->name('units.restore');
+
+        // Products
+        Route::apiResource('products', ProductController::class)->withTrashed(['show']);
+
+        Route::patch('/products/{product}/restore', [
+            ProductController::class, 'restore'
+        ])->withTrashed()->name('products.restore');
     });
 
 
