@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Maintenance;
 
 use App\Enums\AuditAction;
 use App\Http\Requests\StoreCategoryRequest;
@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
-class CategoryController extends Controller
+class CategoryController
 {
     /**
      * Display a listing of the resource.

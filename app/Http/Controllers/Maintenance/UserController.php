@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Maintenance;
 
 use App\Enums\AuditAction;
 use App\Http\Requests\StoreUserRequest;
@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class UserController extends Controller
+class UserController
 {
     /**
      * Display a listing of the resource.

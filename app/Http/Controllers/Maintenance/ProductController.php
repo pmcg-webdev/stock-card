@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Maintenance;
 
 use App\Enums\AuditAction;
 use App\Http\Requests\StoreProductRequest;
@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
-class ProductController extends Controller
+class ProductController
 {
     /**
      * Display a listing of the resource.

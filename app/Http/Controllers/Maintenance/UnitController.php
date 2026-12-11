@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Maintenance;
 
 use App\Enums\AuditAction;
 use App\Http\Requests\StoreUnitRequest;
@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-class UnitController extends Controller
+class UnitController
 {
     /**
      * Display a listing of the resource.
