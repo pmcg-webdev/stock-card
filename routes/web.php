@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Maintenance\CategoryController;
+use App\Http\Controllers\Maintenance\LotController;
 use App\Http\Controllers\Maintenance\ProductController;
+use App\Http\Controllers\Maintenance\SerialController;
 use App\Http\Controllers\Maintenance\UnitController;
 use App\Http\Controllers\Maintenance\UserController;
 use Illuminate\Foundation\Application;
@@ -68,6 +70,19 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::patch('/products/{product}/restore', [
             ProductController::class, 'restore'
         ])->withTrashed()->name('products.restore');
+    });
+
+    Route::middleware([
+        'auth',
+        'role:ADMIN,SUPERVISOR,ENCODER',
+    ])->group(function () {
+
+        Route::get('/products/{product}/lots',    [LotController::class, 'index'])->withTrashed()->name('products.lots.index');
+        Route::get('/products/{product}/serials', [SerialController::class, 'index'])->withTrashed()->name('products.serials.index');
+
+        Route::get('/lots/{lot}',[LotController::class, 'show'])->withTrashed()->name('lots.show');
+
+        Route::get( '/serials/{serial}',[SerialController::class, 'show'])->withTrashed()->name('serials.show');
     });
 
 

@@ -43,6 +43,11 @@ class Product extends Model
         return $this->belongsTo(TrackingType::class);
     }
 
+    public function lots(): HasMany
+    {
+        return $this->hasMany(Lot::class);
+    }
+
     public function serials(): HasMany
     {
         return $this->hasMany(Serial::class);
