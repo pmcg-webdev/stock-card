@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             TrackingTypeSeeder::class,
             CategorySeeder::class,
             UnitSeeder::class,
+            DemoSeeder::class,
         ]);
     }
 }

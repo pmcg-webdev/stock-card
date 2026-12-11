@@ -11,5 +11,6 @@ return [
     ],
     'development' => [
         'seed_users' => env('SEED_USERS', false),
+        'seed_demo' => env('SEED_DEMO', false),
     ],
 ];

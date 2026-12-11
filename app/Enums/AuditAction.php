@@ -27,6 +27,8 @@ enum AuditAction: string
     case ProductRemoved = 'product.removed';
     case ProductRestored = 'product.restored';
 
+    case LotCreated = 'lot.created';
+    case SerialCreated = 'serial.created';
 
     public function label(): string
     {
@@ -53,6 +55,9 @@ enum AuditAction: string
             self::ProductUpdated => 'Product Updated',
             self::ProductRemoved => 'Product Removed',
             self::ProductRestored => 'Product Restored',
+
+            self::LotCreated => 'Lot Created',
+            self::SerialCreated => 'Serial Created',
         };
     }
 
