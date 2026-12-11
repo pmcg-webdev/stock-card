@@ -12,13 +12,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
 
 class ProductController
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request)
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
@@ -57,12 +58,12 @@ class ProductController
             }
         }
 
-        return response()->json(
-            $query->orderBy('description')
+        return Inertia::render("Maintenance/Products", [
+            "users" => $query->orderBy('description')
                 ->orderBy('id')
                 ->paginate(15)
-                ->withQueryString()
-        );
+                ->withQueryString(),
+        ]);
     }
 
     /**

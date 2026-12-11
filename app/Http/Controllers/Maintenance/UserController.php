@@ -7,24 +7,28 @@ use App\Http\Requests\Maintenance\StoreUserRequest;
 use App\Http\Requests\Maintenance\UpdateUserRequest;
 use App\Models\User;
 use App\Services\AuditLogger;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 class UserController
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(): JsonResponse
+    public function index()
     {
         $users = User::withTrashed()
             ->with('role')
             ->latest('id')
             ->paginate(15);
-
-        return response()->json($users);
+        
+        return Inertia::render("Maintenance/Users", [
+            "users" => $users,
+        ]);
     }
 
     /**

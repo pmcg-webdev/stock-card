@@ -12,19 +12,22 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 class CategoryController
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(): JsonResponse
+    public function index()
     {
         $categories = Category::withTrashed()
             ->orderBy('name')
             ->paginate(15);
 
-        return response()->json($categories);
+        return Inertia::render("Maintenance/Categories", [
+            "categories" => $categories,
+        ]);
     }
 
     /**

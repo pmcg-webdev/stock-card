@@ -10,6 +10,7 @@ use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
 
 class UnitController
 {
@@ -22,7 +23,9 @@ class UnitController
             ->orderBy('name')
             ->paginate(15);
 
-        return response()->json($units);
+        return Inertia::render("Maintenance/Units", [
+            "units" => $units,
+        ]);
     }
 
     /**

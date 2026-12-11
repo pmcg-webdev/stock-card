@@ -67,7 +67,7 @@ class AuthController extends Controller
             $request->user()->id
         );
 
-        return redirect()->intended('/');
+        return redirect()->intended(route('home'));
     }
 
     /**
