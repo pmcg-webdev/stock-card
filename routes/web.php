@@ -10,3 +10,8 @@ Route::get('/', function () {
         "laravelVersion" => Application::VERSION
     ]);
 });
+
+
+Route::get('/unit', function(){
+    return Inertia::render("Maintenance/Unit");
+});
