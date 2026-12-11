@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Maintenance;
 
 use App\Enums\AuditAction;
-use App\Http\Requests\StoreUserRequest;
-use App\Http\Requests\UpdateUserRequest;
+use App\Http\Requests\Maintenance\StoreUserRequest;
+use App\Http\Requests\Maintenance\UpdateUserRequest;
 use App\Models\User;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;

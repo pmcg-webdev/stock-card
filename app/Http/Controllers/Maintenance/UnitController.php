@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Maintenance;
 
 use App\Enums\AuditAction;
-use App\Http\Requests\StoreUnitRequest;
-use App\Http\Requests\UpdateUnitRequest;
+use App\Http\Requests\Maintenance\StoreUnitRequest;
+use App\Http\Requests\Maintenance\UpdateUnitRequest;
 use App\Models\Unit;
 use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;

@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Maintenance;
 
 use App\Models\Role;
-use App\Models\Unit;
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
-class UpdateUnitRequest extends FormRequest
+class StoreUserRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -27,13 +28,14 @@ class UpdateUnitRequest extends FormRequest
      */
     public function rules(): array
     {
-        $unit = $this->route('unit');
-
         return [
-            'name' => [
-                'sometimes', 'required', 'string', 'max:255',
-                Rule::unique(Unit::class)->ignore($unit),
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required', 'string', 'lowercase', 'email',
+                'max:255', Rule::unique(User::class),
             ],
+            'role_id' => ['required', 'integer', Rule::exists(Role::class, 'id')],
+            'password' => ['required', 'confirmed', Password::defaults()],
         ];
     }
 }

@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Maintenance;
 
+use App\Models\Category;
 use App\Models\Role;
-use App\Models\Unit;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreUnitRequest extends FormRequest
+class UpdateCategoryRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -16,7 +16,8 @@ class StoreUnitRequest extends FormRequest
     public function authorize(): bool
     {
         return in_array($this->user()?->role?->code, [
-            Role::ADMIN, Role::SUPERVISOR,
+            Role::ADMIN,
+            Role::SUPERVISOR,
         ], true);
     }
 
@@ -27,9 +28,12 @@ class StoreUnitRequest extends FormRequest
      */
     public function rules(): array
     {
+        $category = $this->route('category');
+
         return [
             'name' => [
-                'required', 'string', 'max:255', Rule::unique(Unit::class),
+                'sometimes', 'required', 'string', 'max:255',
+                Rule::unique(Category::class)->ignore($category),
             ],
         ];
     }

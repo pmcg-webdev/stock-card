@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Maintenance;
 
 use App\Enums\AuditAction;
-use App\Http\Requests\StoreProductRequest;
-use App\Http\Requests\UpdateProductRequest;
+use App\Http\Requests\Maintenance\StoreProductRequest;
+use App\Http\Requests\Maintenance\UpdateProductRequest;
 use App\Models\Product;
 use App\Models\TrackingType;
 use App\Services\AuditLogger;

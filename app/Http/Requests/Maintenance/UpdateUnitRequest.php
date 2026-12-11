@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Maintenance;
 
-use App\Models\Category;
 use App\Models\Role;
+use App\Models\Unit;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreCategoryRequest extends FormRequest
+class UpdateUnitRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -27,10 +27,12 @@ class StoreCategoryRequest extends FormRequest
      */
     public function rules(): array
     {
+        $unit = $this->route('unit');
+
         return [
             'name' => [
-                'required', 'string', 'max:255',
-                Rule::unique(Category::class),
+                'sometimes', 'required', 'string', 'max:255',
+                Rule::unique(Unit::class)->ignore($unit),
             ],
         ];
     }
