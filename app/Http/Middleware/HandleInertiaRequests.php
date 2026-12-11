@@ -37,6 +37,20 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            
+            'auth' => [
+                'user' => function () use ($request) {
+                    $user = $request->user();
+                    if (!$user) return null;
+
+                    return [
+                        'id' => $user->id,
+                        'name' => $user->name,
+                        'email' => $user->email,
+                        'role' => $user->role?->code,
+                    ];
+                },
+            ],
             //
         ];
     }
