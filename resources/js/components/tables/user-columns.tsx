@@ -1,15 +1,15 @@
 import { Button } from "@/components/ui/button";
-import type { UserRow } from "@/types";
+import type { User } from "@/types";
 import { createColumnHelper } from "@tanstack/react-table";
 import type { DataTableFeatures } from "./data-table-features";
 
 export type UserColumnOptions = {
     currentUserId: number | undefined;
-    onEdit: (user: UserRow) => void;
-    onAction: (user: UserRow, type: "retire" | "restore") => void;
+    onEdit: (user: User) => void;
+    onAction: (user: User, type: "retire" | "restore") => void;
 };
 
-const columnHelper = createColumnHelper<DataTableFeatures, UserRow>();
+const columnHelper = createColumnHelper<DataTableFeatures, User>();
 
 export function createUserColumns({
     currentUserId,

@@ -15,13 +15,13 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import type { Role, UserRow } from "@/types";
+import type { Role, User } from "@/types";
 import { useForm } from "@inertiajs/react";
 import { LoaderCircle } from "lucide-react";
 import type { SubmitEvent } from "react";
 
 type Props = {
-    user: UserRow | null;
+    user: User | null;
     roles: Role[];
     currentUserId: number | undefined;
     onClose: () => void;

@@ -55,11 +55,40 @@ export interface AuthUser {
 }
 
 // -- Maintenance --
-export interface UserRow {
+export interface User {
     id: number;
     name: string;
     email: string;
     role_id: number | null;
     role: Role | null;
+    deleted_at: string | null;
+}
+
+export interface Category {
+    id: number;
+    name: string;
+    deleted_at: string | null;
+}
+
+export interface Unit {
+    id: number;
+    name: string;
+    deleted_at: string | null;
+}
+
+export interface TrackingType {
+    id: number;
+    code: "LOT" | "SERIAL";
+    name: string;
+}
+
+export interface Product {
+    id: number;
+    code: string;
+    description: string;
+    category: Category | null;
+    unit: Unit | null;
+    tracking_type: TrackingType | null;
+    requires_expiry: boolean;
     deleted_at: string | null;
 }

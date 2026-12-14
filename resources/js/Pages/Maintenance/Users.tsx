@@ -7,7 +7,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import type { LaravelPaginator, Role, SharedProps, UserRow } from "@/types";
+import type { LaravelPaginator, Role, SharedProps, User } from "@/types";
 import { Head, useForm, usePage } from "@inertiajs/react";
 import { LoaderCircle, Plus } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
@@ -15,16 +15,16 @@ import UserTable from "@/components/maintenance/UserTable";
 import UserForm from "@/components/maintenance/UserForm";
 
 type Props = {
-    users: LaravelPaginator<UserRow>;
+    users: LaravelPaginator<User>;
     roles: Role[];
 };
 
-type AccountAction = { user: UserRow; type: "retire" | "restore" };
+type AccountAction = { user: User; type: "retire" | "restore" };
 
 export default function Users({ users, roles }: Props) {
     const { auth, flash } = usePage<SharedProps>().props;
 
-    const [editingUser, setEditingUser] = useState<UserRow | null | undefined>(
+    const [editingUser, setEditingUser] = useState<User | null | undefined>(
         undefined,
     );
     const [action, setAction] = useState<AccountAction | null>(null);
@@ -32,7 +32,7 @@ export default function Users({ users, roles }: Props) {
 
     const clearOperationErrors = operation.clearErrors;
     const openAction = useCallback(
-        (user: UserRow, type: AccountAction["type"]) => {
+        (user: User, type: AccountAction["type"]) => {
             clearOperationErrors();
             setAction({ user, type });
         },
@@ -61,6 +61,8 @@ export default function Users({ users, roles }: Props) {
         <>
             <Head title="User accounts" />
             <div className="mx-auto w-full max-w-6xl space-y-6">
+
+                {/* Header */}
                 <header className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">
@@ -71,10 +73,11 @@ export default function Users({ users, roles }: Props) {
                         </p>
                     </div>
                     <Button
-                        className="h-10"
+                        className="h-10 min-w-3 self-end cursor-pointer"
                         onClick={() => setEditingUser(null)}
                     >
-                        <Plus aria-hidden="true" /> Add user
+                        <Plus aria-hidden="true" />
+                        Add User
                     </Button>
                 </header>
 

@@ -1,5 +1,5 @@
 import { buttonVariants } from "@/components/ui/button";
-import type { LaravelPaginator, UserRow } from "@/types";
+import type { LaravelPaginator, User } from "@/types";
 import { Link } from "@inertiajs/react";
 import { useTable } from "@tanstack/react-table";
 import { useMemo } from "react";
@@ -12,7 +12,7 @@ import {
 } from "@/components/tables/user-columns";
 
 type Props = UserColumnOptions & {
-    data: LaravelPaginator<UserRow>;
+    data: LaravelPaginator<User>;
 };
 
 export default function UserTable({
