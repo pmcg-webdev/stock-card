@@ -16,9 +16,7 @@ class StoreUserRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return in_array($this->user()?->role?->code, [
-            Role::ADMIN, Role::SUPERVISOR,
-        ], true);
+        return $this->user()?->role?->code === Role::ADMIN;
     }
 
     /**

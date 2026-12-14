@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Maintenance;
 use App\Enums\AuditAction;
 use App\Http\Requests\Maintenance\StoreUserRequest;
 use App\Http\Requests\Maintenance\UpdateUserRequest;
+use App\Models\Role;
 use App\Models\User;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
@@ -13,28 +14,38 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class UserController
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(): Response
     {
         $users = User::withTrashed()
-            ->with('role')
+            ->select(['id', 'name', 'email', 'role_id', 'deleted_at'])
+            ->with('role:id,code,name')
             ->latest('id')
-            ->paginate(15);
-        
-        return Inertia::render("Maintenance/Users", [
-            "users" => $users,
+            ->paginate(15)
+            ->withQueryString();
+
+        $roles = Role::whereIn('code', [
+                Role::ADMIN, Role::SUPERVISOR, Role::ENCODER,
+            ])
+            ->orderBy('name')
+            ->get(['id', 'code', 'name']);
+
+        return Inertia::render('Maintenance/Users', [
+            'users' => $users,
+            'roles' => $roles,
         ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreUserRequest $request, AuditLogger $logger): JsonResponse
+    public function store(StoreUserRequest $request, AuditLogger $logger): RedirectResponse
     {
         $password = $request->validated('password') ?? config('stockcard.auth.default');
 
@@ -45,7 +56,7 @@ class UserController
         }
 
         $user = DB::transaction(function () use ($request, $logger, $password) {
-            $user = new User();
+            $user = new User;
 
             $user->forceFill([
                 'name' => $request->validated('name'),
@@ -61,11 +72,9 @@ class UserController
                 'users',
                 $user->id,
             );
-
-            return $user;
         });
 
-        return response()->json($user->load('role'), 201);
+        return back()->with("success", "User {$user->name} created.");
     }
 
     /**
@@ -79,7 +88,7 @@ class UserController
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateUserRequest $request, User $user, AuditLogger $logger)
+    public function update(UpdateUserRequest $request, User $user, AuditLogger $logger): RedirectResponse
     {
         $data = $request->safe()->only([
             'name', 'email', 'password', 'role_id',
@@ -137,13 +146,13 @@ class UserController
             );
         });
 
-        return response()->json($user->load('role'));
+        return back()->with("success", "User {$user->name} updated.");
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, User $user, AuditLogger $logger)
+    public function destroy(Request $request, User $user, AuditLogger $logger): RedirectResponse
     {
         if ($request->user()->is($user)) {
             throw ValidationException::withMessages([
@@ -163,7 +172,7 @@ class UserController
             );
         });
 
-        return response()->noContent();
+        return back()->with("success", "User {$user->name} retired.");
     }
 
 
@@ -172,11 +181,13 @@ class UserController
     Helper Methods
     ----------------------------------------------
     */
-    public function restore(Request $request, User $user, AuditLogger $logger): JsonResponse
+    public function restore(Request $request, User $user, AuditLogger $logger): RedirectResponse
     {
-        abort_unless(
-            $user->trashed(), 409, 'This account is not retired.'
-        );
+        if (! $user->trashed()) {
+            throw ValidationException::withMessages([
+                'operation' => 'This account is not retired.',
+            ]);
+        }
 
         DB::transaction(function () use ($request, $user, $logger) {
             $user->restore();
@@ -190,6 +201,6 @@ class UserController
             );
         });
 
-        return response()->json($user->load('role'));
+        return back()->with("success", "User {$user->name} restored.");
     }
 }

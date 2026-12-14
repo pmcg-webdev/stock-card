@@ -5,6 +5,9 @@ export type SharedProps = {
     auth: {
         user: AuthUser | null;
     };
+    flash: {
+        success: string | null;
+    };
 }
 
 export type LaravelPaginationLink = {
@@ -48,5 +51,15 @@ export interface AuthUser {
     id: number;
     name: string;
     email: string;
+    role: RoleCode | null;
+}
+
+// -- Maintenance --
+export interface UserRow {
+    id: number;
+    name: string;
+    email: string;
+    role_id: number | null;
     role: Role | null;
+    deleted_at: string | null;
 }
