@@ -9,9 +9,11 @@ use App\Models\Product;
 use App\Models\TrackingType;
 use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class ProductController
@@ -69,7 +71,7 @@ class ProductController
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreProductRequest $request, AuditLogger $logger): JsonResponse
+    public function store(StoreProductRequest $request, AuditLogger $logger): RedirectResponse
     {
         $product = DB::transaction(function () use ($request, $logger) {
             $product = Product::create($request->validated());
@@ -85,9 +87,7 @@ class ProductController
             return $product;
         });
 
-        return response()->json(
-            $product->load(['category', 'unit', 'trackingType']), 201
-        );
+        return back()->with('success', "Product {$product->code} created.");
     }
 
     /**
@@ -103,9 +103,9 @@ class ProductController
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateProductRequest $request, Product $product, AuditLogger $logger): JsonResponse
+    public function update(UpdateProductRequest $request, Product $product, AuditLogger $logger): RedirectResponse
     {
-        DB::transaction(function () use ($request, $product, $logger) {
+        $product = DB::transaction(function () use ($request, $product, $logger) {
             $product->fill($request->validated());
 
             if (! $product->isDirty()) {
@@ -131,19 +131,19 @@ class ProductController
                 $product->id,
                 $changes,
             );
+
+            return $product;
         });
 
-        return response()->json(
-            $product->load(['category', 'unit', 'trackingType'])
-        );
+        return back()->with('success', "Product {$product->code} updated.");
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, Product $product, AuditLogger $logger): JsonResponse
+    public function destroy(Request $request, Product $product, AuditLogger $logger): RedirectResponse
     {
-        DB::transaction(function () use ($request, $product, $logger) {
+        $product = DB::transaction(function () use ($request, $product, $logger) {
             $product->delete();
 
             $logger->record(
@@ -155,9 +155,7 @@ class ProductController
             );
         });
 
-        return response()->json([
-            'message' => 'Product removed successfully.',
-        ]);
+        return back()->with('success', "Product {$product->code} archived.");
     }
 
     /*
@@ -165,29 +163,33 @@ class ProductController
     Helper Methods
     ----------------------------------------------
     */
-    public function restore(Request $request, Product $product, AuditLogger $logger): JsonResponse
+    public function restore(Request $request, Product $product, AuditLogger $logger): RedirectResponse
     {
-        abort_unless(
-            $product->trashed(), 409, 'Product is not removed.'
-        );
+        if (!$product->trashed()) {
+            throw ValidationException::withMessages([
+                'operation' => 'This product is not archived.',
+            ]);
+        }
 
         $product->load(['category', 'unit', 'trackingType']);
 
-        abort_if(
-            !$product->category || $product->category->trashed(), 409, 'Cannot restore product with an unavailable category.'
-        );
+        if (!$product->category || $product->category->trashed()) {
+            throw ValidationException::withMessages([
+                'operation' => 'Cannot restore a product with an unavailable category.',
+            ]);
+        }
 
-        abort_if(
-            !$product->unit || $product->unit->trashed(), 409, 'Cannot restore product with an unavailable unit.'
-        );
+        if (!$product->unit || $product->unit->trashed()) {
+            throw ValidationException::withMessages([
+                'operation' => 'Cannot restore a product with an unavailable unit.',
+            ]);
+        }
 
-        abort_unless(
-            in_array($product->trackingType?->code, [
-                TrackingType::LOT, TrackingType::SERIAL,
-            ], true),
-            409,
-            'Cannot restore product with an invalid tracking type.'
-        );
+        if (!in_array($product->trackingType?->code, [TrackingType::LOT, TrackingType::SERIAL], true)) {
+            throw ValidationException::withMessages([
+                'operation' => 'Cannot restore a product with an invalid tracking type.',
+            ]);
+        }
 
         DB::transaction(function () use ($request, $product, $logger) {
             $product->restore();
@@ -201,6 +203,6 @@ class ProductController
             );
         });
 
-        return response()->json($product);
+        return back()->with('success', "Product {$product->code} restored.");
     }
 }

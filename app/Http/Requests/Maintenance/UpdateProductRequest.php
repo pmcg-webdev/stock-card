@@ -9,9 +9,8 @@ use App\Models\TrackingType;
 use App\Models\Unit;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Str;
 
 class UpdateProductRequest extends FormRequest
 {
@@ -33,9 +32,9 @@ class UpdateProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => ['sometimes', 'required', 'string', 'max:100'],
+            'code' => ['sometimes', 'required', 'string', 'max:60'],
 
-            'description' => ['sometimes', 'required', 'string', 'max:255'],
+            'description' => ['sometimes', 'required', 'string', 'max:180'],
 
             'category_id' => [
                 'bail', 'sometimes', 'required', 'integer',
