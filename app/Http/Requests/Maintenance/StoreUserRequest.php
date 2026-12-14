@@ -33,7 +33,10 @@ class StoreUserRequest extends FormRequest
                 'max:255', Rule::unique(User::class),
             ],
             'role_id' => ['required', 'integer', Rule::exists(Role::class, 'id')],
-            'password' => ['required', 'confirmed', Password::defaults()],
+            'password' => [
+                Rule::requiredIf(fn () => blank(config('stockcard.auth.default'))),
+                "nullable", "confirmed", Password::defaults()
+            ],
         ];
     }
 }

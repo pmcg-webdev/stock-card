@@ -27,7 +27,7 @@ class UserController
             ->select(['id', 'name', 'email', 'role_id', 'deleted_at'])
             ->with('role:id,code,name')
             ->latest('id')
-            ->paginate(15)
+            ->paginate(10)
             ->withQueryString();
 
         $roles = Role::whereIn('code', [
@@ -72,6 +72,8 @@ class UserController
                 'users',
                 $user->id,
             );
+
+            return $user;
         });
 
         return back()->with("success", "User {$user->name} created.");
@@ -105,7 +107,7 @@ class UserController
             ]);
         }
 
-        DB::transaction(function () use ($request, $user, $data, $logger) {
+        $user = DB::transaction(function () use ($request, $user, $data, $logger) {
             $user->forceFill($data);
 
             if ($user->isDirty('email')) {
@@ -144,6 +146,8 @@ class UserController
                 $user->id,
                 $changes,
             );
+
+            return $user;
         });
 
         return back()->with("success", "User {$user->name} updated.");

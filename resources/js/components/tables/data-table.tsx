@@ -32,7 +32,10 @@ export default function DataTable<TData extends RowData>({
             <caption className="sr-only">{caption}</caption>
             <TableHeader>
                 {table.getHeaderGroups().map((group) => (
-                    <TableRow key={group.id}>
+                    <TableRow 
+                        key={group.id}
+                        className="bg-gray-50 hover:bg-gray-100"
+                    >
                         {group.headers.map((header) => (
                             <TableHead
                                 key={header.id}

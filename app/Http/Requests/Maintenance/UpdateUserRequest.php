@@ -36,10 +36,7 @@ class UpdateUserRequest extends FormRequest
                 'sometimes', 'required', 'integer',
                 Rule::exists(Role::class, 'id'),
             ],
-            'password' => [
-                'sometimes', 'required', 'confirmed',
-                Password::defaults(),
-            ],
+            "password" => ["nullable", "confirmed", Password::defaults()],
         ];
     }
 }
