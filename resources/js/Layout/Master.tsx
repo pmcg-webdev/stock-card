@@ -14,7 +14,7 @@ export default function Master({ children }: MasterProps) {
         <>
             <SidebarProvider className="">
                 <AppSidebar />
-                <SidebarInset className="min-w-0 bg-muted/40">
+                <SidebarInset className="min-w-0">
                     <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4 rounded-t-lg">
                         <SidebarTrigger />
 
