@@ -24,8 +24,10 @@ class CategoryController
     public function index(): Response
     {
         $categories = Category::withTrashed()
+            ->select(['id', 'name', 'deleted_at'])
             ->orderBy('name')
-            ->paginate(15);
+            ->paginate(10)
+            ->withQueryString();
 
         return Inertia::render("Maintenance/Categories", [
             "categories" => $categories,

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Maintenance;
 
 use App\Models\Category;
 use App\Models\Role;
+use Illuminate\Support\Str;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -40,7 +41,7 @@ class StoreCategoryRequest extends FormRequest
         $name = $this->input('name');
 
         if (is_string($name)) {
-            $this->merge(['name' => mb_strtoupper(trim($name))]);
+            $this->merge(['name' => Str::upper(Str::squish($name))]);
         }
     }
 }

@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Role;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class UpdateCategoryRequest extends FormRequest
@@ -43,7 +44,7 @@ class UpdateCategoryRequest extends FormRequest
         $name = $this->input('name');
 
         if (is_string($name)) {
-            $this->merge(['name' => mb_strtoupper(trim($name))]);
+            $this->merge(['name' => Str::upper(Str::squish($name))]);
         }
     }
 }
