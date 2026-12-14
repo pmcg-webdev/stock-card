@@ -37,4 +37,13 @@ class UpdateCategoryRequest extends FormRequest
             ],
         ];
     }
+
+    protected function prepareForValidation(): void
+    {
+        $name = $this->input('name');
+
+        if (is_string($name)) {
+            $this->merge(['name' => mb_strtoupper(trim($name))]);
+        }
+    }
 }

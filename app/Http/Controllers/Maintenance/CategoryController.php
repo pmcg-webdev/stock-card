@@ -8,18 +8,20 @@ use App\Http\Requests\Maintenance\UpdateCategoryRequest;
 use App\Models\Category;
 use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class CategoryController
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(): Response
     {
         $categories = Category::withTrashed()
             ->orderBy('name')
@@ -33,7 +35,7 @@ class CategoryController
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCategoryRequest $request, AuditLogger $logger): JsonResponse
+    public function store(StoreCategoryRequest $request, AuditLogger $logger): RedirectResponse
     {
         $category = DB::transaction(function () use ($request, $logger) {
             $category = Category::create($request->validated());
@@ -49,7 +51,7 @@ class CategoryController
             return $category;
         });
 
-        return response()->json($category, 201);
+        return back()->with('success', "Category {$category->name} created.");
     }
 
     /**
@@ -63,7 +65,7 @@ class CategoryController
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateCategoryRequest $request, Category $category, AuditLogger $logger)
+    public function update(UpdateCategoryRequest $request, Category $category, AuditLogger $logger): RedirectResponse
     {
         $category = DB::transaction(function () use ($request, $category, $logger) {
             $category->fill($request->validated());
@@ -95,33 +97,35 @@ class CategoryController
             return $category;
         });
 
-        return response()->json($category);
+        return back()->with('success', "Category {$category->name} updated.");
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, Category $category, AuditLogger $logger)
+    public function destroy(Request $request, Category $category, AuditLogger $logger): RedirectResponse
     {
-        DB::transaction(function () use ($request, $category, $logger) {
-            abort_if(
-                $category->products()->withTrashed()->exists(),
-                409,
-                'You cannot remove a category that is referenced by products.'
-            );
+        $category = DB::transaction(function () use ($request, $category, $logger) {
+            if ($category->products()->withTrashed()->exists()) {
+                throw ValidationException::withMessages([
+                    'operation' => 'You cannot archive a category that is referenced by products.',
+                ]);
+            }
 
             $category->delete();
 
             $logger->record(
                 $request->user(),
                 AuditAction::CategoryRemoved,
-                "Removed category {$category->name}.",
+                "Archived category {$category->name}.",
                 'categories',
                 $category->id,
             );
+
+            return $category;
         });
 
-        return response()->noContent();
+        return back()->with('success', "Category {$category->name} archived.");
     }
 
     /*
@@ -129,13 +133,15 @@ class CategoryController
     Helper Methods
     ----------------------------------------------
     */
-    public function restore(Request $request, Category $category, AuditLogger $logger): JsonResponse 
+    public function restore(Request $request, Category $category, AuditLogger $logger): RedirectResponse
     {
-        abort_unless(
-            $category->trashed(), 409, 'This category is not removed yet.'
-        );
+        if (! $category->trashed()) {
+            throw ValidationException::withMessages([
+                'operation' => 'This category is not archived.',
+            ]);
+        }
 
-        DB::transaction(function () use ($request, $category, $logger) {
+        $category = DB::transaction(function () use ($request, $category, $logger) {
             $category->restore();
 
             $logger->record(
@@ -145,8 +151,10 @@ class CategoryController
                 'categories',
                 $category->id,
             );
+
+            return $category;
         });
 
-        return response()->json($category);
+        return back()->with('success', "Category {$category->name} restored.");
     }
 }
