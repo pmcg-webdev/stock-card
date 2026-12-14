@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\Unit;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class StoreUnitRequest extends FormRequest
@@ -32,5 +33,14 @@ class StoreUnitRequest extends FormRequest
                 'required', 'string', 'max:255', Rule::unique(Unit::class),
             ],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $name = $this->input('name');
+
+        if (is_string($name)) {
+            $this->merge(['name' => Str::upper(Str::squish($name))]);
+        }
     }
 }

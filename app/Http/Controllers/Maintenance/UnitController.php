@@ -8,20 +8,25 @@ use App\Http\Requests\Maintenance\UpdateUnitRequest;
 use App\Models\Unit;
 use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class UnitController
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(): Response
     {
         $units = Unit::withTrashed()
+            ->select(['id', 'name', 'deleted_at'])
             ->orderBy('name')
-            ->paginate(15);
+            ->paginate(10)
+            ->withQueryString();
 
         return Inertia::render("Maintenance/Units", [
             "units" => $units,
@@ -31,7 +36,7 @@ class UnitController
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreUnitRequest $request, AuditLogger $logger): JsonResponse
+    public function store(StoreUnitRequest $request, AuditLogger $logger): RedirectResponse
     {
         $unit = DB::transaction(function () use ($request, $logger) {
             $unit = Unit::create($request->validated());
@@ -47,7 +52,7 @@ class UnitController
             return $unit;
         });
 
-        return response()->json($unit, 201);
+        return back()->with('success', "Unit {$unit->name} created.");
     }
 
     /**
@@ -61,7 +66,7 @@ class UnitController
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateUnitRequest $request, Unit $unit, AuditLogger $logger): JsonResponse
+    public function update(UpdateUnitRequest $request, Unit $unit, AuditLogger $logger): RedirectResponse
     {
         DB::transaction(function () use ($request, $unit, $logger) {
             $unit->fill($request->validated());
@@ -70,11 +75,11 @@ class UnitController
                 return;
             }
 
-            abort_if(
-                $unit->isDirty('name') && $unit->products()->withTrashed()->exists(),
-                409,
-                'Cannot rename a unit that is referenced by products.'
-            );
+            if ($unit->isDirty('name') && $unit->products()->withTrashed()->exists()) {
+                throw ValidationException::withMessages([
+                    'name' => 'Cannot rename a unit that is referenced by products.',
+                ]);
+            }
 
             $changes = [];
 
@@ -97,20 +102,20 @@ class UnitController
             );
         });
 
-        return response()->json($unit);
+        return back()->with('success', "Unit {$unit->name} updated.");
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, Unit $unit, AuditLogger $logger)
+    public function destroy(Request $request, Unit $unit, AuditLogger $logger): RedirectResponse
     {
-        DB::transaction(function () use ($request, $unit, $logger) {
-            abort_if(
-                $unit->products()->withTrashed()->exists(),
-                409,
-                'You cannot remove a unit that is referenced by products.'
-            );
+        $unit = DB::transaction(function () use ($request, $unit, $logger) {
+            if ($unit->products()->withTrashed()->exists()) {
+                throw ValidationException::withMessages([
+                    'operation' => 'You cannot archive a unit that is referenced by products.',
+                ]);
+            }
 
             $unit->delete();
 
@@ -121,9 +126,11 @@ class UnitController
                 'units',
                 $unit->id,
             );
+
+            return $unit;
         });
 
-        return response()->noContent();
+        return back()->with('success', "Unit {$unit->name} archived.");
     }
 
     /*
@@ -131,13 +138,15 @@ class UnitController
     Helper Methods
     ----------------------------------------------
     */
-    public function restore(Request $request, Unit $unit, AuditLogger $logger): JsonResponse 
+    public function restore(Request $request, Unit $unit, AuditLogger $logger): RedirectResponse
     {
-        abort_unless(
-            $unit->trashed(), 409, 'This unit is not retired.'
-        );
+        if (! $unit->trashed()) {
+            throw ValidationException::withMessages([
+                'operation' => 'This unit is not archived.',
+            ]);
+        }
 
-        DB::transaction(function () use ($request, $unit, $logger) {
+        $unit = DB::transaction(function () use ($request, $unit, $logger) {
             $unit->restore();
 
             $logger->record(
@@ -147,8 +156,10 @@ class UnitController
                 'units',
                 $unit->id,
             );
+
+            return $unit;
         });
 
-        return response()->json($unit);
+        return back()->with('success', "Unit {$unit->name} restored.");
     }
 }
