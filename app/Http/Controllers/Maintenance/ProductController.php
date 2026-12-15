@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Maintenance;
 use App\Enums\AuditAction;
 use App\Http\Requests\Maintenance\StoreProductRequest;
 use App\Http\Requests\Maintenance\UpdateProductRequest;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\TrackingType;
+use App\Models\Unit;
 use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -30,41 +32,86 @@ class ProductController
             'tracking_type_id' => ['nullable', 'integer', 'min:1'],
             'requires_expiry' => ['nullable', 'boolean'],
             'status' => [
-                'nullable',
-                Rule::in(['active', 'retired', 'all']),
-            ],
+                'nullable', 
+                Rule::in(['active', 'retired', 'all']
+            )],
         ]);
+        $search = trim($filters['search'] ?? '');
+        $status = $filters['status'] ?? 'all';
         
-        $query = Product::with([
-            'category', 'unit', 'trackingType',
-        ]);
 
-        match ($filters['status'] ?? 'all') {
-            'active' => $query,
-            'retired' => $query->onlyTrashed(),
-            'all' => $query->withTrashed(),
-        };
+        // Products Data
+        $products = Product::query()
+            ->with(['category', 'unit', 'trackingType'])
+            ->when(
+                $status === 'all',
+                fn ($query) => $query->withTrashed()
+            )
+            ->when(
+                $status === 'retired',
+                fn ($query) => $query->onlyTrashed()
+            )
+            ->when(
+                filled($search),
+                function ($query) use ($search) {
+                    $query->where(function ($q) use ($search) {
+                        $q->where('code', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                    });
+                }
+            )
+            ->when(
+                $filters['category_id'] ?? null,
+                fn ($query, $categoryId) =>
+                    $query->where('category_id', $categoryId)
+            )
+            ->when(
+                $filters['unit_id'] ?? null,
+                fn ($query, $unitId) =>
+                    $query->where('unit_id', $unitId)
+            )
+            ->when(
+                $filters['tracking_type_id'] ?? null,
+                fn ($query, $trackingTypeId) =>
+                    $query->where('tracking_type_id', $trackingTypeId)
+            )
+            ->when(
+                isset($filters['requires_expiry']),
+                fn ($query) =>
+                    $query->where('requires_expiry', $filters['requires_expiry'])
+            )
+            ->orderBy('description')
+            ->orderBy('id')
+            ->paginate(10)
+            ->withQueryString();
 
-        if (filled($filters['search'] ?? null)) {
-            $search = trim($filters['search']);
+        // Dropdown Data
+        $categories = Category::withTrashed()->orderBy('name')->get(['id', 'name', 'deleted_at']);
+        $units = Unit::withTrashed()->orderBy('name')->get(['id', 'name', 'deleted_at']);
+        $trackTypes = TrackingType::query()
+                ->whereIn('code', [
+                    TrackingType::LOT,
+                    TrackingType::SERIAL,
+                ])
+                ->orderBy('code')
+                ->get(['id', 'code', 'name']);
 
-            $query->where(function ($query) use ($search) {
-                $query->where('code', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
-            });
-        }
 
-        foreach (['category_id', 'unit_id', 'tracking_type_id', 'requires_expiry'] as $field) {
-            if (isset($filters[$field])) {
-                $query->where($field, $filters[$field]);
-            }
-        }
-
-        return Inertia::render("Maintenance/Products", [
-            "users" => $query->orderBy('description')
-                ->orderBy('id')
-                ->paginate(15)
-                ->withQueryString(),
+        return Inertia::render('Maintenance/Products', [
+            'products' => $products,
+            'filters' => [
+                'search' => $search,
+                'category_id' => (string) ($filters['category_id'] ?? ''),
+                'unit_id' => (string) ($filters['unit_id'] ?? ''),
+                'tracking_type_id' => (string) ($filters['tracking_type_id'] ?? ''),
+                'requires_expiry' => isset($filters['requires_expiry'])
+                    ? (string) (int) $filters['requires_expiry']
+                    : '',
+                'status' => $status,
+            ],
+            'categories' => $categories,
+            'units' => $units,
+            'trackingTypes' => $trackTypes,
         ]);
     }
 

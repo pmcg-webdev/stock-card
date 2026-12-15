@@ -77,7 +77,7 @@ export default function Users({ users, roles }: Props) {
                         onClick={() => setEditingUser(null)}
                     >
                         <Plus aria-hidden="true" />
-                        Add User
+                        Create User
                     </Button>
                 </header>
 
