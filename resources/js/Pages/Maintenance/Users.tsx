@@ -10,6 +10,7 @@ import {
 import type { LaravelPaginator, Role, SharedProps, User } from "@/types";
 import { Head, useForm, usePage } from "@inertiajs/react";
 import { LoaderCircle, Plus } from "lucide-react";
+import { ConfirmationModal } from "@/components/confirmation-modal";
 import { useCallback, useState, type ReactNode } from "react";
 import UserTable from "@/components/maintenance/UserTable";
 import UserForm from "@/components/maintenance/UserForm";
@@ -109,82 +110,44 @@ export default function Users({ users, roles }: Props) {
             )}
 
             {/* User Popups */}
-            <Dialog
+            <ConfirmationModal
                 open={action !== null}
-                onOpenChange={(open) => {
-                    if (!open) closeAction();
-                }}
+                title={
+                    action?.type === "restore"
+                        ? "Restore account?"
+                        : "Retire account?"
+                }
+                description={
+                    action?.type === "restore"
+                        ? "This restores access using the account's existing role and credentials."
+                        : "They will lose access. Their existing history will be retained."
+                }
+                confirmLabel={
+                    action?.type === "restore"
+                        ? "Restore account"
+                        : "Retire account"
+                }
+                confirmVariant={
+                    action?.type === "retire"
+                        ? "destructive"
+                        : "default"
+                }
+                processing={operation.processing}
+                error={operation.errors.operation}
+                onClose={closeAction}
+                onConfirm={submitAction}
             >
-                <DialogContent
-                    className="max-h-180 gap-6 overflow-y-auto p-6 sm:max-w-md"
-                    showCloseButton={!operation.processing}
-                >
-                    <DialogHeader className="pr-6">
-                        <DialogTitle className="text-xl">
-                            {action?.type === "restore"
-                                ? "Restore account?"
-                                : "Retire account?"}
-                        </DialogTitle>
-                        <DialogDescription>
-                            {action?.type === "restore"
-                                ? "This restores access using the account’s existing role and credentials."
-                                : "They will lose access. Their existing history will be retained."}
-                        </DialogDescription>
-                    </DialogHeader>
-                    {action && (
-                        <div className="space-y-6">
-                            <div className="border-y py-4">
-                                <p className="font-medium">
-                                    {action.user.name}
-                                </p>
-                                <p className="mt-1 break-all text-sm text-muted-foreground">
-                                    {action.user.email}
-                                </p>
-                            </div>
-                            {operation.errors.operation && (
-                                <p
-                                    role="alert"
-                                    className="text-sm text-destructive"
-                                >
-                                    {operation.errors.operation}
-                                </p>
-                            )}
-                            <div className="flex justify-end gap-3">
-                                <Button
-                                    variant="outline"
-                                    className="h-10"
-                                    onClick={closeAction}
-                                    disabled={operation.processing}
-                                >
-                                    Cancel
-                                </Button>
-                                <Button
-                                    variant={
-                                        action.type === "retire"
-                                            ? "destructive"
-                                            : "default"
-                                    }
-                                    className="h-10"
-                                    disabled={operation.processing}
-                                    onClick={submitAction}
-                                >
-                                    {operation.processing && (
-                                        <LoaderCircle
-                                            aria-hidden="true"
-                                            className="size-4 motion-safe:animate-spin"
-                                        />
-                                    )}
-                                    {operation.processing
-                                        ? "Saving…"
-                                        : action.type === "restore"
-                                          ? "Restore account"
-                                          : "Retire account"}
-                                </Button>
-                            </div>
-                        </div>
-                    )}
-                </DialogContent>
-            </Dialog>
+                {action && (
+                    <div className="rounded-lg border p-4">
+                        <p className="font-medium">
+                            {action.user.name}
+                        </p>
+                        <p className="mt-1 break-all text-sm text-muted-foreground">
+                            {action.user.email}
+                        </p>
+                    </div>
+                )}
+            </ConfirmationModal>
         </>
     );
 }
