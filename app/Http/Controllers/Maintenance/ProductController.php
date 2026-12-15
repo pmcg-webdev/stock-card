@@ -33,7 +33,7 @@ class ProductController
             'requires_expiry' => ['nullable', 'boolean'],
             'status' => [
                 'nullable', 
-                Rule::in(['active', 'retired', 'all']
+                Rule::in(['active', 'archived', 'all']
             )],
         ]);
         $search = trim($filters['search'] ?? '');
@@ -48,7 +48,7 @@ class ProductController
                 fn ($query) => $query->withTrashed()
             )
             ->when(
-                $status === 'retired',
+                $status === 'archived',
                 fn ($query) => $query->onlyTrashed()
             )
             ->when(
@@ -190,19 +190,21 @@ class ProductController
      */
     public function destroy(Request $request, Product $product, AuditLogger $logger): RedirectResponse
     {
+        $old_product_code = $product->code;
+        
         $product = DB::transaction(function () use ($request, $product, $logger) {
             $product->delete();
 
             $logger->record(
                 $request->user(),
                 AuditAction::ProductRemoved,
-                "Retired product {$product->code} - {$product->description}.",
+                "Archived product {$product->code} - {$product->description}.",
                 'products',
                 $product->id,
             );
         });
 
-        return back()->with('success', "Product {$product->code} archived.");
+        return back()->with('success', "Product {$old_product_code} archived.");
     }
 
     /*

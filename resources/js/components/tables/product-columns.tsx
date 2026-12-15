@@ -5,16 +5,16 @@ import type { DataTableFeatures } from "./data-table-features";
 
 export type ProductColumnOptions = {
     detailsQuery: string;
-    // onEdit: (product: Product) => void;
-    // onAction: (product: Product, type: "archive" | "restore") => void;
+    onEdit:   (product: Product) => void;
+    onAction: (product: Product, type: "archive" | "restore") => void;
 };
 
 const columnHelper = createColumnHelper<DataTableFeatures, Product>();
 
 export function createProductColumns({
     detailsQuery,
-    // onEdit,
-    // onAction,
+    onEdit,
+    onAction,
 }: ProductColumnOptions) {
     return columnHelper.columns([
         columnHelper.accessor("description", {
@@ -79,50 +79,41 @@ export function createProductColumns({
                 </span>
             ),
         }),
-        
-        // columnHelper.display({
-        //     id: "actions",
-        //     header: () => <div className="text-right">Actions</div>,
-        //     enableHiding: false,
-        //     cell: ({ row }) => {
-        //         const user = row.original;
+        columnHelper.display({
+            id: "actions",
+            header: () => <div className="text-right">Actions</div>,
+            cell: ({ row }) => {
+                const product = row.original;
+                
+                return (
+                    <div className="flex justify-end gap-2">
+                        {!product.deleted_at && (
+                            <Button
+                                key="edit"
+                                variant="outline"
+                                className="h-9"
+                                onClick={() => onEdit(product)}
+                            >
+                                Edit
+                            </Button>
+                        )}
 
-        //         return (
-        //             <div className="flex justify-end gap-2">
-        //                 {!user.deleted_at && (
-        //                     <Button
-        //                         key="edit"
-        //                         variant="outline"
-        //                         className="h-9"
-        //                         aria-label={`Edit ${user.name}`}
-        //                         onClick={() => onEdit(user)}
-        //                     >
-        //                         Edit
-        //                     </Button>
-        //                 )}
-        //                 <Button
-        //                     key="lifecycle"
-        //                     variant={user.deleted_at ? "outline" : "ghost"}
-        //                     className="h-9"
-        //                     disabled={user.id === currentUserId}
-        //                     title={
-        //                         user.id === currentUserId
-        //                             ? "You cannot retire your own account"
-        //                             : undefined
-        //                     }
-        //                     aria-label={`${user.deleted_at ? "Restore" : "Retire"} ${user.name}`}
-        //                     onClick={() =>
-        //                         onAction(
-        //                             user,
-        //                             user.deleted_at ? "restore" : "retire",
-        //                         )
-        //                     }
-        //                 >
-        //                     {user.deleted_at ? "Restore" : "Retire"}
-        //                 </Button>
-        //             </div>
-        //         );
-        //     },
-        // }),
+                        <Button
+                            key="actions"
+                            variant={product.deleted_at ? "outline" : "ghost"}
+                            className="h-9"
+                            onClick={() =>
+                                onAction(
+                                    product,
+                                    product.deleted_at ? "restore" : "archive",
+                                )
+                            }
+                        >
+                            {product.deleted_at ? "Restore" : "Archive"}
+                        </Button>
+                    </div>
+                );
+            },
+        }),
     ]);
 }
