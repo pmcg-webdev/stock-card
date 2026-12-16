@@ -8,7 +8,7 @@ export type SharedProps = {
     flash: {
         success: string | null;
     };
-}
+};
 
 export type LaravelPaginationLink = {
     url: string | null;
@@ -32,14 +32,10 @@ export interface LaravelPaginator<T> {
     total: number;
 }
 
-
 // ------------------------------------
 // Specific Page Props / Helpers
 // ------------------------------------
-export type RoleCode =
-    | "ADMIN"
-    | "SUPERVISOR"
-    | "ENCODER";
+export type RoleCode = "ADMIN" | "SUPERVISOR" | "ENCODER";
 
 export interface Role {
     id: number;
@@ -61,5 +57,17 @@ export interface UserRow {
     email: string;
     role_id: number | null;
     role: Role | null;
+    deleted_at: string | null;
+}
+
+export interface UnitRow {
+    id: number;
+    name: string;
+    deleted_at: string | null;
+}
+
+export interface CategoryRow {
+    id: number;
+    name: string;
     deleted_at: string | null;
 }

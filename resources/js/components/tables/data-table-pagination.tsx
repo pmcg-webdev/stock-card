@@ -77,11 +77,11 @@ export default function DataTablePagination({
     } = pagination;
 
     return (
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t px-4 py-4">
-            <p className="text-sm tabular-nums text-muted-foreground">
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t px-4 py-2">
+            <p className="text-xs tabular-nums text-muted-foreground">
                 Showing {from ?? 0}–{to ?? 0} of {total} {rowLabel}
             </p>
-            <nav aria-label={label} className="flex items-center gap-2">
+            <nav aria-label={label} className="flex items-center gap-1">
                 <PageLink
                     href={prev_page_url ? first_page_url : null}
                     label="First page"
@@ -94,7 +94,7 @@ export default function DataTablePagination({
                     icon={ChevronLeft}
                     only={only}
                 />
-                <span className="px-1 text-sm tabular-nums">
+                <span className="px-1 text-xs tabular-nums">
                     Page {current_page} of {last_page}
                 </span>
                 <PageLink

@@ -66,7 +66,7 @@ export default function AppSidebar() {
                             tooltip="Stock Card"
                         >
                             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl">
-                                <Rotate3d className="size-5" />
+                                <img src="/icon/PMC.png" className="size-7" />
                             </div>
 
                             <div className="grid flex-1 leading-tight group-data-[collapsible=icon]:hidden">
@@ -106,7 +106,7 @@ export default function AppSidebar() {
                                         <SidebarMenuSubItem>
                                             <SidebarMenuSubButton
                                                 size="sm"
-                                                render={<Link href="/unit" />}
+                                                render={<Link href="/units" />}
                                             >
                                                 <span>Unit</span>
                                             </SidebarMenuSubButton>
@@ -115,7 +115,9 @@ export default function AppSidebar() {
                                         <SidebarMenuSubItem>
                                             <SidebarMenuSubButton
                                                 size="sm"
-                                                render={<Link href="#" />}
+                                                render={
+                                                    <Link href="/categories" />
+                                                }
                                             >
                                                 <span>Category</span>
                                             </SidebarMenuSubButton>
@@ -124,7 +126,9 @@ export default function AppSidebar() {
                                         <SidebarMenuSubItem>
                                             <SidebarMenuSubButton
                                                 size="sm"
-                                                render={<Link href="#" />}
+                                                render={
+                                                    <Link href="/products" />
+                                                }
                                             >
                                                 <span>Product</span>
                                             </SidebarMenuSubButton>
@@ -133,7 +137,7 @@ export default function AppSidebar() {
                                         <SidebarMenuSubItem>
                                             <SidebarMenuSubButton
                                                 size="sm"
-                                                render={<Link href="#" />}
+                                                render={<Link href="/users" />}
                                             >
                                                 <span>Accounts</span>
                                             </SidebarMenuSubButton>
@@ -322,10 +326,20 @@ export default function AppSidebar() {
 
                                     <DropdownMenuSeparator />
 
-                                    <DropdownMenuItem>
-                                        <LogOut />
-                                        Logout
-                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        variant="destructive"
+                                        render={
+                                            <Link
+                                                href="/logout"
+                                                method="post"
+                                                as="button"
+                                                className="w-full"
+                                            >
+                                                <LogOut />
+                                                Logout
+                                            </Link>
+                                        }
+                                    ></DropdownMenuItem>
                                 </DropdownMenuGroup>
                             </DropdownMenuContent>
                         </DropdownMenu>
