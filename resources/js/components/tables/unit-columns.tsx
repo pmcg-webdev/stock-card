@@ -14,11 +14,11 @@ import { Ellipsis, Pencil, Power, PowerOff } from "lucide-react";
 const columnHelper = createColumnHelper<DataTableFeatures, Unit>();
 
 export type UnitColumnOptions = {
-    unit: Unit;
     onEdit: (unit: Unit) => void;
+    onAction: (unit: Unit, type: "deactivate" | "activate") => void,
 };
 
-export function createUnitColumns({ unit, onEdit }: UnitColumnOptions) {
+export function createUnitColumns({ onEdit, onAction }: UnitColumnOptions) {
     return columnHelper.columns([
         columnHelper.accessor("name", {
             header: "Description",
@@ -78,6 +78,7 @@ export function createUnitColumns({ unit, onEdit }: UnitColumnOptions) {
                                 variant="outline"
                                 size="sm"
                                 className="h-7 gap-1.5 px-2.5 text-xs text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700"
+                                onClick={() => onAction(unit, "activate")}
                             >
                                 <Power className="size-3.5" />
                                 Activate
@@ -103,12 +104,17 @@ export function createUnitColumns({ unit, onEdit }: UnitColumnOptions) {
                             />
 
                             <DropdownMenuContent align="end" className="w-40">
-                                <DropdownMenuItem onClick={() => onEdit(unit)}>
+                                <DropdownMenuItem 
+                                    onClick={() => onEdit(unit)}
+                                >
                                     <Pencil className="size-4" />
                                     Edit
                                 </DropdownMenuItem>
 
-                                <DropdownMenuItem variant="destructive">
+                                <DropdownMenuItem 
+                                    variant="destructive"
+                                    onClick={() => onAction(unit, "deactivate")}
+                                >
                                     <PowerOff className="size-4" />
                                     Deactivate
                                 </DropdownMenuItem>
