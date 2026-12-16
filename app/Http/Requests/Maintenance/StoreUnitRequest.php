@@ -30,7 +30,8 @@ class StoreUnitRequest extends FormRequest
     {
         return [
             'name' => [
-                'required', 'string', 'max:255', Rule::unique(Unit::class),
+                'required', 'string', 'max:60', 
+                Rule::unique(Unit::class),
             ],
         ];
     }
@@ -40,7 +41,14 @@ class StoreUnitRequest extends FormRequest
         $name = $this->input('name');
 
         if (is_string($name)) {
-            $this->merge(['name' => Str::upper(Str::squish($name))]);
+            $this->merge(['name' => Str::squish($name)]);
         }
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.unique' => 'A unit with this name already exists.',
+        ];
     }
 }

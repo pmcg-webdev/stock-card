@@ -30,7 +30,7 @@ class StoreCategoryRequest extends FormRequest
     {
         return [
             'name' => [
-                'required', 'string', 'max:255',
+                'required', 'string', 'max:120',
                 Rule::unique(Category::class),
             ],
         ];
@@ -41,7 +41,14 @@ class StoreCategoryRequest extends FormRequest
         $name = $this->input('name');
 
         if (is_string($name)) {
-            $this->merge(['name' => Str::upper(Str::squish($name))]);
+            $this->merge(['name' => Str::squish($name)]);
         }
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.unique' => 'A category with this name already exists.',
+        ];
     }
 }

@@ -28,6 +28,8 @@ class UnitController
             ->paginate(10)
             ->withQueryString();
 
+        $units->getCollection()->makeVisible('code');
+
         return Inertia::render("Maintenance/Units", [
             "units" => $units,
         ]);
@@ -75,7 +77,7 @@ class UnitController
                 return;
             }
 
-            if ($unit->isDirty('name') && $unit->products()->withTrashed()->exists()) {
+            if ($unit->isDirty('code') && $unit->products()->withTrashed()->exists()) {
                 throw ValidationException::withMessages([
                     'name' => 'Cannot rename a unit that is referenced by products.',
                 ]);

@@ -17,8 +17,7 @@ class UpdateCategoryRequest extends FormRequest
     public function authorize(): bool
     {
         return in_array($this->user()?->role?->code, [
-            Role::ADMIN,
-            Role::SUPERVISOR,
+            Role::ADMIN, Role::SUPERVISOR,
         ], true);
     }
 
@@ -33,7 +32,7 @@ class UpdateCategoryRequest extends FormRequest
 
         return [
             'name' => [
-                'sometimes', 'required', 'string', 'max:255',
+                'sometimes', 'required', 'string', 'max:120',
                 Rule::unique(Category::class)->ignore($category),
             ],
         ];
@@ -44,7 +43,14 @@ class UpdateCategoryRequest extends FormRequest
         $name = $this->input('name');
 
         if (is_string($name)) {
-            $this->merge(['name' => Str::upper(Str::squish($name))]);
+            $this->merge(['name' => Str::squish($name)]);
         }
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.unique' => 'A category with this name already exists.',
+        ];
     }
 }

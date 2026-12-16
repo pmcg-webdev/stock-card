@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('units', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->unique();
+            $table->string('code', 60)->nullable()->unique();
+            $table->string('name', 60);
             $table->timestamps();
             $table->softDeletes();
         });

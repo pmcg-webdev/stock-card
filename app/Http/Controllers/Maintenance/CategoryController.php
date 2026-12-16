@@ -24,10 +24,12 @@ class CategoryController
     public function index(): Response
     {
         $categories = Category::withTrashed()
-            ->select(['id', 'name', 'deleted_at'])
+            ->select(['id', 'code', 'name', 'deleted_at'])
             ->orderBy('name')
             ->paginate(10)
             ->withQueryString();
+        
+        $categories->getCollection()->makeVisible('code');
 
         return Inertia::render("Maintenance/Categories", [
             "categories" => $categories,

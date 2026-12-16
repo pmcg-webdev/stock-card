@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->unique();
+            $table->string('code', 120)->nullable()->unique();
+            $table->string('name', 120);
             $table->timestamps();
             $table->softDeletes();
         });
