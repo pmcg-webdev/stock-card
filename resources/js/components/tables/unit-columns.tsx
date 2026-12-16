@@ -28,6 +28,12 @@ export function createUnitColumns({ unit, onEdit }: UnitColumnOptions) {
                 </span>
             ),
         }),
+        columnHelper.accessor("code", {
+            header: "Code",
+            cell: ({ getValue }) => (
+                <p className="text-sm text-muted-foreground">{getValue() ?? "—"}</p>
+            ),
+        }),
         columnHelper.accessor("deleted_at", {
             header: "Status",
             cell: ({ getValue }) => {

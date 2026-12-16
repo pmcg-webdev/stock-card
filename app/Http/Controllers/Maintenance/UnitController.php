@@ -23,12 +23,14 @@ class UnitController
     public function index(): Response
     {
         $units = Unit::withTrashed()
-            ->select(['id', 'name', 'deleted_at'])
+            ->select(['id', 'name', 'code', 'deleted_at'])
             ->orderBy('name')
             ->paginate(10)
             ->withQueryString();
 
         $units->getCollection()->makeVisible('code');
+
+        // dd($units->toArray());
 
         return Inertia::render("Maintenance/Units", [
             "units" => $units,

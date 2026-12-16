@@ -62,12 +62,14 @@ export interface User {
 
 export interface Category {
     id: number;
+    code: string | null;
     name: string;
     deleted_at: string | null;
 }
 
 export interface Unit {
     id: number;
+    code: string | null;
     name: string;
     deleted_at: string | null;
 }
