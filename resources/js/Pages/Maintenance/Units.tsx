@@ -1,21 +1,55 @@
 import Master from "@/Layout/Master";
-import { Head } from "@inertiajs/react";
+import {
+    Field,
+    FieldDescription,
+    FieldLabel,
+    FieldGroup,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import UnitTable from "@/components/maintenance/UnitTable";
+import { LaravelPaginator, Unit } from "@/types";
+type Props = {
+    units: LaravelPaginator<Unit>;
+};
 
-
-export default function Users() {
-
+export default function Units({ units }: Props) {
     return (
         <Master>
-            <Head title="Units" />
+            <div className="max-w-3xl mx-auto space-y-6">
+                <div>
+                    <h1 className="text-2xl font-semibold tracking-tight">
+                        Unit
+                    </h1>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Configure valid units (e.g., pcs, kg, box) used across
+                        your inventory.
+                    </p>
+                </div>
 
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Product Units
-                </h1>
+                <FieldGroup className="mt-6">
+                    <Field className="p-4  bg-muted/40 border rounded-lg shadow">
+                        <FieldLabel htmlFor="input-field-username">
+                            Unit Name
+                        </FieldLabel>
+                        <div className="flex gap-2">
+                            <Input
+                                id="input-field-username"
+                                type="text"
+                                placeholder="Box, Bottle, Each (etc)..."
+                                className="h-9"
+                            />
+                            <Button size="lg" className=" w-26">
+                                Create
+                            </Button>
+                        </div>
 
-                <p className="text-sm text-muted-foreground">
-                    Manage product valid unit of measurements.
-                </p>
+                        <FieldDescription>
+                            Create a new unit for a product
+                        </FieldDescription>
+                    </Field>
+                </FieldGroup>
+                <UnitTable data={units} />
             </div>
         </Master>
     );

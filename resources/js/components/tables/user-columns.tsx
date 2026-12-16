@@ -44,15 +44,33 @@ export function createUserColumns({
 
         columnHelper.accessor("deleted_at", {
             header: "Status",
-            cell: ({ getValue }) => (
-                <span
-                    className={`inline-flex rounded-md border px-2 py-1 text-xs ${getValue() ? "text-muted-foreground" : "font-medium"}`}
-                >
-                    {getValue() ? "Retired" : "Active"}
-                </span>
-            ),
+            cell: ({ getValue }) => {
+                const isInactive = Boolean(getValue());
+
+                return (
+                    <span
+                        className={`
+                    inline-flex items-center gap-1.5 rounded-full px-2.5 py-1
+                    text-xs font-medium
+                    ${
+                        isInactive
+                            ? "bg-muted text-muted-foreground"
+                            : "bg-emerald-500/10 text-emerald-600"
+                    }
+                `}
+                    >
+                        <span
+                            className={`
+                        size-1.5 rounded-full
+                        ${isInactive ? "bg-muted-foreground" : "bg-emerald-500 "}
+                    `}
+                        />
+                        {isInactive ? "Inactive" : "Active"}
+                    </span>
+                );
+            },
         }),
-        
+
         columnHelper.display({
             id: "actions",
             header: () => <div className="text-right">Actions</div>,

@@ -16,20 +16,20 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import type {
-    CategoryRow,
-    ProductRow,
-    TrackingTypeOption,
-    UnitRow,
+    Category,
+    Product,
+    TrackingType,
+    Unit,
 } from "@/types";
 import { useForm } from "@inertiajs/react";
 import { LoaderCircle } from "lucide-react";
 import type { SubmitEvent } from "react";
 
 type Props = {
-    product: ProductRow | null;
-    categories: CategoryRow[];
-    units: UnitRow[];
-    trackingTypes: TrackingTypeOption[];
+    product: Product | null;
+    categories: Category[];
+    units: Unit[];
+    trackingTypes: TrackingType[];
     onClose: () => void;
 };
 
@@ -52,9 +52,9 @@ export default function ProductForm({
     const form = useForm<FormData>({
         code: product?.code ?? "",
         description: product?.description ?? "",
-        category_id: product ? String(product.category_id) : "",
-        unit_id: product ? String(product.unit_id) : "",
-        tracking_type_id: product ? String(product.tracking_type_id) : "",
+        category_id: product ? String(product.category?.id) : "",
+        unit_id: product ? String(product.unit?.id) : "",
+        tracking_type_id: product ? String(product.tracking_type) : "",
         requires_expiry: product?.requires_expiry ?? null,
     });
     const categoryOptions = categories
@@ -67,7 +67,7 @@ export default function ProductForm({
             disabled: Boolean(category.deleted_at),
         }));
     const unitOptions = units
-        .filter((unit) => !unit.deleted_at || unit.id === product?.unit_id)
+        .filter((unit) => !unit.deleted_at || unit.id === product?.unit?.id)
         .map((unit) => ({
             value: String(unit.id),
             label: `${unit.name}${unit.deleted_at ? " (Archived)" : ""}`,

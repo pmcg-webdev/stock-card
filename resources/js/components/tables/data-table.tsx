@@ -32,7 +32,7 @@ export default function DataTable<TData extends RowData>({
             <caption className="sr-only">{caption}</caption>
             <TableHeader>
                 {table.getHeaderGroups().map((group) => (
-                    <TableRow 
+                    <TableRow
                         key={group.id}
                         className="bg-gray-50 hover:bg-gray-100"
                     >
@@ -55,7 +55,9 @@ export default function DataTable<TData extends RowData>({
                     rows.map((row) => (
                         <TableRow
                             key={row.id}
-                            data-state={row.getIsSelected() ? "selected" : undefined}
+                            data-state={
+                                row.getIsSelected() ? "selected" : undefined
+                            }
                             className="data-[state=selected]:bg-muted/50"
                         >
                             {row.getVisibleCells().map((cell) => (
@@ -68,7 +70,10 @@ export default function DataTable<TData extends RowData>({
                 ) : (
                     <TableRow>
                         <TableCell
-                            colSpan={Math.max(1, table.getVisibleLeafColumns().length)}
+                            colSpan={Math.max(
+                                1,
+                                table.getVisibleLeafColumns().length,
+                            )}
                             className="py-16 text-center"
                         >
                             {emptyState}

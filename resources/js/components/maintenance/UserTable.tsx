@@ -54,7 +54,7 @@ export default function UserTable({
     return (
         <section
             aria-label="Accounts"
-            className="overflow-hidden rounded-xl border bg-background"
+            className="overflow-hidden rounded-xl border shadow bg-muted/40"
         >
             <DataTable
                 table={table}
