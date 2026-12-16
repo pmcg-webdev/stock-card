@@ -54,18 +54,20 @@ export default function ProductForm({
         description: product?.description ?? "",
         category_id: product ? String(product.category?.id) : "",
         unit_id: product ? String(product.unit?.id) : "",
-        tracking_type_id: product ? String(product.tracking_type) : "",
+        tracking_type_id: product ? String(product.tracking_type?.id) : "",
         requires_expiry: product?.requires_expiry ?? null,
     });
+    
     const categoryOptions = categories
         .filter((category) =>
-            !category.deleted_at || category.id === product?.category_id,
+            !category.deleted_at || category.id === product?.category?.id,
         )
         .map((category) => ({
             value: String(category.id),
             label: `${category.name}${category.deleted_at ? " (Archived)" : ""}`,
             disabled: Boolean(category.deleted_at),
         }));
+    
     const unitOptions = units
         .filter((unit) => !unit.deleted_at || unit.id === product?.unit?.id)
         .map((unit) => ({
@@ -73,10 +75,12 @@ export default function ProductForm({
             label: `${unit.name}${unit.deleted_at ? " (Archived)" : ""}`,
             disabled: Boolean(unit.deleted_at),
         }));
+    
     const trackingOptions = trackingTypes.map((tracking) => ({
         value: String(tracking.id),
         label: tracking.name,
     }));
+
     const expiryOptions = [
         { value: "1", label: "Yes" },
         { value: "0", label: "No" },
@@ -88,11 +92,11 @@ export default function ProductForm({
         form.transform((data) => {
             const payload: Partial<FormData> = { ...data };
 
-            // Unchanged historical references are not new assignments.
-            if (product && data.category_id === String(product.category_id)) {
+            // Unchanged historical references
+            if (product && data.category_id === String(product?.category?.id)) {
                 delete payload.category_id;
             }
-            if (product && data.unit_id === String(product.unit_id)) {
+            if (product && data.unit_id === String(product?.unit?.id)) {
                 delete payload.unit_id;
             }
 
@@ -311,11 +315,6 @@ export default function ProductForm({
                                     id="product-tracking"
                                     className="w-full data-[size=default]:h-10"
                                     aria-invalid={Boolean(form.errors.tracking_type_id)}
-                                    aria-describedby={
-                                        form.errors.tracking_type_id
-                                            ? "product-tracking-error"
-                                            : undefined
-                                    }
                                 >
                                     <SelectValue placeholder="Select a tracking type" />
                                 </SelectTrigger>
@@ -360,11 +359,6 @@ export default function ProductForm({
                                     id="product-expiry"
                                     className="w-full data-[size=default]:h-10"
                                     aria-invalid={Boolean(form.errors.requires_expiry)}
-                                    aria-describedby={
-                                        form.errors.requires_expiry
-                                            ? "product-expiry-error"
-                                            : undefined
-                                    }
                                 >
                                     <SelectValue placeholder="Select an expiry requirement" />
                                 </SelectTrigger>
@@ -386,6 +380,8 @@ export default function ProductForm({
                                 </p>
                             )}
                         </div>
+
+                        {/* Form Submission */}
                         <div className="flex justify-end gap-3 border-t pt-6 sm:col-span-2">
                             <Button
                                 type="button"
