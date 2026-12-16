@@ -15,17 +15,15 @@ type CategoryTableProps = CatergoryColumnOptions & {
 
 export default function CategoryTable({
     data,
-    categories,
     onEdit,
     onAction,
 }: CategoryTableProps) {
     const columns = useMemo(() =>
         createCategoryColumns({
-            categories,
             onEdit,
             onAction,
         }),
-        [categories, onEdit, onAction],
+        [onEdit, onAction],
     );
     const table = useTable({
         features,

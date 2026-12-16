@@ -13,13 +13,11 @@ import {
 const columnHelper = createColumnHelper<DataTableFeatures, Category>();
 
 export type CatergoryColumnOptions = {
-    categories: Category;
     onEdit: (categories: Category) => void;
     onAction: (category: Category, type: "deactivate" | "activate") => void,
 };
 
 export function createCategoryColumns({
-    categories,
     onEdit,
     onAction,
 }: CatergoryColumnOptions) {

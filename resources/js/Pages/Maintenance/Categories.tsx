@@ -1,17 +1,17 @@
 import Master from "@/Layout/Master";
-import { Boxes } from "lucide-react";
 import {
     Field,
     FieldDescription,
     FieldLabel,
     FieldGroup,
+    FieldError,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Category, LaravelPaginator } from "@/types";
+import { Category, LaravelPaginator, SharedProps } from "@/types";
 import CategoryTable from "@/components/maintenance/CategoryTable";
 import { ReactNode, useCallback, useState } from "react";
-import { useForm } from "@inertiajs/react";
+import { Form, useForm, usePage } from "@inertiajs/react";
 import { ConfirmationModal } from "@/components/confirmation-modal";
 
 type CategoryProps = {
@@ -21,6 +21,7 @@ type CategoryAction = { category: Category; type: "deactivate" | "activate" };
 
 
 export default function Categories({ categories }: CategoryProps) {
+    const { flash } = usePage<SharedProps>().props;
 
     // Action (Delete/Restore Popups) logic
     const [action, setAction] = useState<CategoryAction | null>(null);
@@ -52,6 +53,10 @@ export default function Categories({ categories }: CategoryProps) {
         operation.clearErrors();
     }
 
+    // Form (Create/Update) Logic
+    const [editCategory, setEditCategory] = useState<Category | null>(null);
+
+
     return (
         <>
             <div className="max-w-3xl mx-auto space-y-6">
@@ -64,33 +69,82 @@ export default function Categories({ categories }: CategoryProps) {
                     </p>
                 </div>
 
-                {/* Create/Update Form */}
-                <FieldGroup className="mt-6">
-                    <Field className="p-4  bg-muted/40 border rounded-lg shadow">
-                        <FieldLabel htmlFor="input-field-username">
-                            Category Name
-                        </FieldLabel>
-                        <div className="flex gap-2">
-                            <Input
-                                id="input-field-username"
-                                type="text"
-                                placeholder="Box, Bottle, Each (etc)..."
-                                className="h-9"
-                            />
-                            <Button size="lg" className="w-26 ">
-                                Create
-                            </Button>
-                        </div>
+                {flash?.success && (
+                    <p
+                        role="status"
+                        className="rounded-lg border bg-background px-4 py-3 text-sm"
+                    >
+                        {flash.success}
+                    </p>
+                )}
 
-                        <FieldDescription>
-                            Create a new category for a product
-                        </FieldDescription>
-                    </Field>
-                </FieldGroup>
+                {/* Create/Update Form */}
+                <Form
+                    key={editCategory?.id ?? "create-category"}
+                    action={
+                        editCategory
+                            ? `/categories/${editCategory.id}`
+                            : "/categories"
+                    }
+                    method={editCategory ? "patch" : "post"}
+                    options={{ preserveScroll: true }}
+                    onSuccess={() => setEditCategory(null)}
+                    resetOnSuccess
+                >
+                    {({ processing, errors }) => (
+                        <FieldGroup className="mt-6">
+                            <Field className="p-4  bg-muted/40 border rounded-lg shadow">
+                                <FieldLabel htmlFor="input-field-username">
+                                    Category Name
+                                </FieldLabel>
+                                <div className="flex gap-2">
+                                    <Input
+                                        id="input-field-username"
+                                        name="name"
+                                        type="text"
+                                        defaultValue={editCategory?.name ?? ""}
+                                        placeholder="Box, Bottle, Each (etc)..."
+                                        className="h-9"
+                                    />
+                                        <Button
+                                            type="submit"
+                                            size="lg"
+                                            className="w-26"
+                                            disabled={processing}
+                                        >
+                                            {editCategory ? "Update" : "Create"}
+                                        </Button>
+                                    {editCategory && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="lg"
+                                            disabled={processing}
+                                            onClick={() => setEditCategory(null)}
+                                        >
+                                            Cancel
+                                        </Button>
+                                    )}
+                                </div>
+
+                                <FieldDescription>
+                                    {editCategory
+                                        ? `You are currently updating the "${editCategory.name}" category.`
+                                        : "Create a new product category."}
+                                </FieldDescription>
+                            </Field>
+
+                            {errors.name && (
+                                <FieldError>{errors.name}</FieldError>
+                            )}
+                        </FieldGroup>
+                    )}
+                </Form>
 
                 <CategoryTable 
                     data={categories}
                     onAction={openAction}
+                    onEdit={setEditCategory}
                 />
             </div>
 
