@@ -15,11 +15,13 @@ const columnHelper = createColumnHelper<DataTableFeatures, Category>();
 export type CatergoryColumnOptions = {
     categories: Category;
     onEdit: (categories: Category) => void;
+    onAction: (category: Category, type: "deactivate" | "activate") => void,
 };
 
 export function createCategoryColumns({
     categories,
     onEdit,
+    onAction,
 }: CatergoryColumnOptions) {
     return columnHelper.columns([
         columnHelper.accessor("name", {
@@ -80,6 +82,7 @@ export function createCategoryColumns({
                                 variant="outline"
                                 size="sm"
                                 className="h-7 gap-1.5 px-2.5 text-xs text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700"
+                                onClick={() => onAction(category, "activate")}
                             >
                                 <Power className="size-3.5" />
                                 Activate
@@ -112,7 +115,10 @@ export function createCategoryColumns({
                                     Edit
                                 </DropdownMenuItem>
 
-                                <DropdownMenuItem variant="destructive">
+                                <DropdownMenuItem 
+                                    variant="destructive" 
+                                    onClick={() => onAction(category, "deactivate")}
+                                >
                                     <PowerOff className="size-4" />
                                     Deactivate
                                 </DropdownMenuItem>

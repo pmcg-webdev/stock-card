@@ -7,6 +7,7 @@ import {
     CatergoryColumnOptions,
     createCategoryColumns,
 } from "../tables/category-columns";
+import { useMemo } from "react";
 
 type CategoryTableProps = CatergoryColumnOptions & {
     data: LaravelPaginator<Category>;
@@ -16,8 +17,16 @@ export default function CategoryTable({
     data,
     categories,
     onEdit,
+    onAction,
 }: CategoryTableProps) {
-    const columns = createCategoryColumns({ categories, onEdit });
+    const columns = useMemo(() =>
+        createCategoryColumns({
+            categories,
+            onEdit,
+            onAction,
+        }),
+        [categories, onEdit, onAction],
+    );
     const table = useTable({
         features,
         columns,
