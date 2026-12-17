@@ -92,7 +92,7 @@ export default function Units({ units }: Props) {
                                         type="text"
                                         defaultValue={editUnit?.name ?? ""}
                                         placeholder="Box, Bottle, Each (etc)..."
-                                        className="h-9"
+                                        className="h-9 bg-white"
                                     />
                                         <Button
                                             type="submit"

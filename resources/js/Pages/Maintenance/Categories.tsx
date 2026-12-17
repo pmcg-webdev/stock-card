@@ -94,7 +94,7 @@ export default function Categories({ categories }: CategoryProps) {
                                         type="text"
                                         defaultValue={editCategory?.name ?? ""}
                                         placeholder="Box, Bottle, Each (etc)..."
-                                        className="h-9"
+                                        className="h-9 bg-white"
                                     />
                                         <Button
                                             type="submit"
