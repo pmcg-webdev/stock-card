@@ -1,11 +1,22 @@
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
+    DialogClose,
     DialogContent,
     DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import {
+    Field,
+    FieldDescription,
+    FieldGroup,
+    FieldLabel,
+    FieldLegend,
+    FieldSeparator,
+    FieldSet,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -62,8 +73,9 @@ export default function UserForm({
         label: role.name,
     }));
 
-    function submit(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault();
+    function submit(e: SubmitEvent) {
+        e.preventDefault();
+
         form.transform(({ password, password_confirmation, ...data }) =>
             user && password === ""
                 ? data
@@ -102,225 +114,259 @@ export default function UserForm({
                 </DialogHeader>
 
                 <form
+                    id="user-form"
                     onSubmit={submit}
                     aria-busy={form.processing}
                     className="min-h-0 flex-1 overflow-y-auto"
                 >
-                    <fieldset
-                        disabled={form.processing}
-                        className="space-y-6 p-6"
-                    >
-                        <div className="space-y-2">
-                            <Label htmlFor="user-name">Full name</Label>
-                            <Input
-                                id="user-name"
-                                name="name"
-                                className="h-10"
-                                autoComplete="name"
-                                autoFocus
-                                maxLength={255}
-                                required
-                                value={form.data.name}
-                                onChange={(event) =>
-                                    form.setData("name", event.target.value)
-                                }
-                                aria-invalid={Boolean(form.errors.name)}
-                                aria-describedby={
-                                    form.errors.name
-                                        ? "user-name-error"
-                                        : undefined
-                                }
-                            />
-                            <FieldError
-                                id="user-name-error"
-                                message={form.errors.name}
-                            />
-                        </div>
+                    <FieldSet disabled={form.processing} className="p-6">
+                        <FieldGroup>
+                            <Field data-invalid={!!form.errors.name}>
+                                <FieldLabel htmlFor="user-name">
+                                    Full name
+                                </FieldLabel>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="user-email">Email address</Label>
-                            <Input
-                                id="user-email"
-                                name="email"
-                                type="email"
-                                className="h-10"
-                                autoComplete="email"
-                                maxLength={255}
-                                required
-                                value={form.data.email}
-                                onChange={(event) =>
-                                    form.setData("email", event.target.value)
-                                }
-                                aria-invalid={Boolean(form.errors.email)}
-                                aria-describedby={
-                                    form.errors.email
-                                        ? "user-email-error"
-                                        : undefined
-                                }
-                            />
-                            <FieldError
-                                id="user-email-error"
-                                message={form.errors.email}
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label htmlFor="user-role">Role</Label>
-                            <Select
-                                name="role_id"
-                                required
-                                items={roleOptions}
-                                disabled={isSelf || form.processing}
-                                value={form.data.role_id || null}
-                                onValueChange={(value) =>
-                                    form.setData("role_id", value ?? "")
-                                }
-                            >
-                                <SelectTrigger
-                                    id="user-role"
-                                    className="w-full data-[size=default]:h-10"
-                                    aria-invalid={Boolean(form.errors.role_id)}
-                                    aria-describedby={
-                                        form.errors.role_id
-                                            ? "user-role-error"
-                                            : isSelf
-                                              ? "user-role-hint"
-                                              : undefined
-                                    }
-                                >
-                                    <SelectValue placeholder="Select a role" />
-                                </SelectTrigger>
-                                <SelectContent
-                                    align="start"
-                                    alignItemWithTrigger={false}
-                                >
-                                    {roleOptions.map((role) => (
-                                        <SelectItem
-                                            key={role.value}
-                                            value={role.value}
-                                            className="h-10"
-                                        >
-                                            {role.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            {isSelf && (
-                                <p
-                                    id="user-role-hint"
-                                    className="text-sm text-muted-foreground"
-                                >
-                                    Another administrator must change your role.
-                                </p>
-                            )}
-                            <FieldError
-                                id="user-role-error"
-                                message={form.errors.role_id}
-                            />
-                        </div>
-
-                        <div className="space-y-4 border-t pt-6">
-                            {user && (
-                                <p
-                                    id="user-password-hint"
-                                    className="text-sm text-muted-foreground"
-                                >
-                                    Leave both password fields blank to keep the
-                                    current password.
-                                </p>
-                            )}
-                            <div className="space-y-2">
-                                <Label htmlFor="user-password">
-                                    {user ? "New password" : "Password"}
-                                </Label>
                                 <Input
-                                    id="user-password"
-                                    name="password"
-                                    type="password"
-                                    className="h-10"
-                                    autoComplete="new-password"
-                                    value={form.data.password}
+                                    id="user-name"
+                                    autoComplete="name"
+                                    maxLength={255}
+                                    required
+                                    value={form.data.name}
                                     onChange={(event) =>
-                                        form.setData(
-                                            "password",
-                                            event.target.value,
-                                        )
+                                        form.setData("name", event.target.value)
                                     }
-                                    aria-invalid={Boolean(form.errors.password)}
+                                    aria-invalid={!!form.errors.name}
                                     aria-describedby={
-                                        form.errors.password
-                                            ? "user-password-error"
-                                            : user
-                                              ? "user-password-hint"
-                                              : undefined
-                                    }
-                                />
-                                <FieldError
-                                    id="user-password-error"
-                                    message={form.errors.password}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="user-password-confirmation">
-                                    Confirm password
-                                </Label>
-                                <Input
-                                    id="user-password-confirmation"
-                                    name="password_confirmation"
-                                    type="password"
-                                    className="h-10"
-                                    autoComplete="new-password"
-                                    value={form.data.password_confirmation}
-                                    onChange={(event) =>
-                                        form.setData(
-                                            "password_confirmation",
-                                            event.target.value,
-                                        )
-                                    }
-                                    aria-invalid={Boolean(
-                                        form.errors.password_confirmation,
-                                    )}
-                                    aria-describedby={
-                                        form.errors.password_confirmation
-                                            ? "user-confirmation-error"
+                                        form.errors.name
+                                            ? "user-name-error"
                                             : undefined
                                     }
                                 />
-                                <FieldError
-                                    id="user-confirmation-error"
-                                    message={form.errors.password_confirmation}
-                                />
-                            </div>
-                        </div>
 
-                        <div className="flex justify-end gap-3 border-t pt-6">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="h-10"
-                                onClick={onClose}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="submit"
-                                className="h-10"
-                                disabled={form.processing}
-                            >
-                                {form.processing && (
-                                    <LoaderCircle
-                                        aria-hidden="true"
-                                        className="size-4 motion-safe:animate-spin"
-                                    />
+                                <FieldError
+                                    id="user-name-error"
+                                    message={form.errors.name}
+                                />
+                            </Field>
+
+                            <Field data-invalid={!!form.errors.email}>
+                                <FieldLabel htmlFor="user-email">
+                                    Email address
+                                </FieldLabel>
+
+                                <Input
+                                    id="user-email"
+                                    type="email"
+                                    autoComplete="email"
+                                    maxLength={255}
+                                    required
+                                    value={form.data.email}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            "email",
+                                            event.target.value,
+                                        )
+                                    }
+                                    aria-invalid={!!form.errors.email}
+                                    aria-describedby={
+                                        form.errors.email
+                                            ? "user-email-error"
+                                            : undefined
+                                    }
+                                />
+
+                                <FieldError
+                                    id="user-role-error"
+                                    message={form.errors.role_id}
+                                />
+                            </Field>
+
+                            <Field data-invalid={!!form.errors.role_id}>
+                                <FieldLabel htmlFor="user-role">
+                                    Role
+                                </FieldLabel>
+
+                                <Select
+                                    required
+                                    items={roleOptions}
+                                    disabled={isSelf || form.processing}
+                                    value={form.data.role_id || null}
+                                    onValueChange={(value) =>
+                                        form.setData("role_id", value ?? "")
+                                    }
+                                >
+                                    <SelectTrigger
+                                        id="user-role"
+                                        className="w-full"
+                                        aria-invalid={!!form.errors.role_id}
+                                        aria-describedby={
+                                            form.errors.role_id
+                                                ? "user-role-error"
+                                                : isSelf
+                                                  ? "user-role-hint"
+                                                  : undefined
+                                        }
+                                    >
+                                        <SelectValue placeholder="Select a role" />
+                                    </SelectTrigger>
+
+                                    <SelectContent
+                                        align="start"
+                                        alignItemWithTrigger={false}
+                                    >
+                                        {roleOptions.map((role) => (
+                                            <SelectItem
+                                                key={role.value}
+                                                value={role.value}
+                                            >
+                                                {role.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+
+                                {isSelf && (
+                                    <FieldDescription id="user-role-hint">
+                                        Another administrator must change your
+                                        role.
+                                    </FieldDescription>
                                 )}
-                                {form.processing
-                                    ? "Saving…"
-                                    : user
-                                      ? "Save changes"
-                                      : "Create account"}
-                            </Button>
-                        </div>
-                    </fieldset>
+
+                                <FieldError
+                                    id="user-role-error"
+                                    message={form.errors.role_id}
+                                />
+                            </Field>
+
+                            <FieldSeparator />
+
+                            <FieldSet>
+                                <FieldDescription id="user-password-hint">
+                                    {user
+                                        ? "Leave both fields blank to keep the existing password."
+                                        : "Leave both fields blank to assign the default password."}
+                                </FieldDescription>
+
+                                <FieldGroup>
+                                    <Field
+                                        data-invalid={!!form.errors.password}
+                                    >
+                                        <FieldLabel htmlFor="user-password">
+                                            {user ? "New password" : "Password"}
+                                        </FieldLabel>
+
+                                        <Input
+                                            id="user-password"
+                                            type="password"
+                                            autoComplete="new-password"
+                                            value={form.data.password}
+                                            onChange={(event) =>
+                                                form.setData(
+                                                    "password",
+                                                    event.target.value,
+                                                )
+                                            }
+                                            aria-invalid={
+                                                !!form.errors.password
+                                            }
+                                            aria-describedby={
+                                                form.errors.password
+                                                    ? "user-password-error"
+                                                    : user
+                                                      ? "user-password-hint"
+                                                      : undefined
+                                            }
+                                        />
+
+                                        <FieldError
+                                            id="user-password-error"
+                                            message={form.errors.password}
+                                        />
+                                    </Field>
+
+                                    <Field
+                                        data-invalid={
+                                            !!form.errors.password_confirmation
+                                        }
+                                    >
+                                        <FieldLabel htmlFor="user-password-confirmation">
+                                            Confirm password
+                                        </FieldLabel>
+
+                                        <Input
+                                            id="user-password-confirmation"
+                                            type="password"
+                                            autoComplete="new-password"
+                                            value={
+                                                form.data.password_confirmation
+                                            }
+                                            onChange={(event) =>
+                                                form.setData(
+                                                    "password_confirmation",
+                                                    event.target.value,
+                                                )
+                                            }
+                                            aria-invalid={
+                                                !!form.errors
+                                                    .password_confirmation
+                                            }
+                                            aria-describedby={
+                                                form.errors
+                                                    .password_confirmation
+                                                    ? "user-confirmation-error"
+                                                    : user
+                                                      ? "user-password-hint"
+                                                      : undefined
+                                            }
+                                        />
+
+                                        <FieldError
+                                            id="user-confirmation-error"
+                                            message={
+                                                form.errors
+                                                    .password_confirmation
+                                            }
+                                        />
+                                    </Field>
+                                </FieldGroup>
+                            </FieldSet>
+                        </FieldGroup>
+                    </FieldSet>
+
+                    <DialogFooter className="m-0 bg-popover p-6">
+                        <DialogClose
+                            render={
+                                <Button
+                                    size="lg"
+                                    variant="outline"
+                                    type="button"
+                                    className="h-10"
+                                >
+                                    Cancel
+                                </Button>
+                            }
+                        />
+
+                        <Button
+                            size="lg"
+                            type="submit"
+                            disabled={form.processing}
+                            className="h-10"
+                        >
+                            {form.processing && (
+                                <LoaderCircle
+                                    aria-hidden="true"
+                                    className="size-4 motion-safe:animate-spin"
+                                />
+                            )}
+
+                            {form.processing
+                                ? "Saving…"
+                                : user
+                                  ? "Save changes"
+                                  : "Create account"}
+                        </Button>
+                    </DialogFooter>
                 </form>
             </DialogContent>
         </Dialog>

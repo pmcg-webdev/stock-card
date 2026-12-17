@@ -2,6 +2,13 @@ import { Button } from "@/components/ui/button";
 import type { User } from "@/types";
 import { createColumnHelper } from "@tanstack/react-table";
 import type { DataTableFeatures } from "./data-table-features";
+import {
+    DropdownMenu,
+    DropdownMenuTrigger,
+    DropdownMenuContent,
+    DropdownMenuItem,
+} from "../ui/dropdown-menu";
+import { Ellipsis, Pencil, Power, PowerOff } from "lucide-react";
 
 export type UserColumnOptions = {
     currentUserId: number | undefined;
@@ -77,40 +84,57 @@ export function createUserColumns({
             enableHiding: false,
             cell: ({ row }) => {
                 const user = row.original;
+                const isInactive = Boolean(user.deleted_at);
+
+                if (isInactive) {
+                    return (
+                        <div className="flex justify-end">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 gap-1.5 px-2.5 text-xs text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700"
+                                onClick={() => onAction(user, "restore")}
+                            >
+                                <Power className="size-3.5" />
+                                Activate
+                            </Button>
+                        </div>
+                    );
+                }
 
                 return (
-                    <div className="flex justify-end gap-2">
-                        {!user.deleted_at && (
-                            <Button
-                                key="edit"
-                                variant="outline"
-                                className="h-9"
-                                aria-label={`Edit ${user.name}`}
-                                onClick={() => onEdit(user)}
-                            >
-                                Edit
-                            </Button>
-                        )}
-                        <Button
-                            key="lifecycle"
-                            variant={user.deleted_at ? "outline" : "ghost"}
-                            className="h-9"
-                            disabled={user.id === currentUserId}
-                            title={
-                                user.id === currentUserId
-                                    ? "You cannot retire your own account"
-                                    : undefined
-                            }
-                            aria-label={`${user.deleted_at ? "Restore" : "Retire"} ${user.name}`}
-                            onClick={() =>
-                                onAction(
-                                    user,
-                                    user.deleted_at ? "restore" : "retire",
-                                )
-                            }
-                        >
-                            {user.deleted_at ? "Restore" : "Retire"}
-                        </Button>
+                    <div className="flex justify-end">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger
+                                render={
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-7"
+                                        aria-label={`Actions for ${user.name}`}
+                                    >
+                                        <Ellipsis className="size-4" />
+                                    </Button>
+                                }
+                            />
+
+                            <DropdownMenuContent align="end" className="w-40">
+                                <DropdownMenuItem
+                                    onClick={() => onEdit(user)}
+                                >
+                                    <Pencil className="size-4" />
+                                    Edit
+                                </DropdownMenuItem>
+
+                                <DropdownMenuItem 
+                                    variant="destructive" 
+                                    onClick={() => onAction(user, "retire")}
+                                >
+                                    <PowerOff className="size-4" />
+                                    Deactivate
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
                 );
             },
