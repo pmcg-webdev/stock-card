@@ -1,5 +1,4 @@
 import Master from "@/Layout/Master";
-import { Boxes } from "lucide-react";
 import {
     Field,
     FieldDescription,
@@ -36,7 +35,7 @@ export default function Categories({ categories }: CategoryProps) {
                                 id="input-field-username"
                                 type="text"
                                 placeholder="Box, Bottle, Each (etc)..."
-                                className="h-9"
+                                className="h-9 bg-white"
                             />
                             <Button size="lg" className="w-26 ">
                                 Create

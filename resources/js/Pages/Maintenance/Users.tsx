@@ -61,8 +61,7 @@ export default function Users({ users, roles }: Props) {
     return (
         <>
             <Head title="User accounts" />
-            <div className="mx-auto w-full max-w-6xl space-y-6">
-
+            <div className="mx-auto w-full max-w-3xl space-y-6">
                 {/* Header */}
                 <header className="flex flex-wrap items-start justify-between gap-4">
                     <div>
@@ -128,9 +127,7 @@ export default function Users({ users, roles }: Props) {
                         : "Retire account"
                 }
                 confirmVariant={
-                    action?.type === "retire"
-                        ? "destructive"
-                        : "default"
+                    action?.type === "retire" ? "destructive" : "default"
                 }
                 processing={operation.processing}
                 error={operation.errors.operation}
@@ -139,9 +136,7 @@ export default function Users({ users, roles }: Props) {
             >
                 {action && (
                     <div className="rounded-lg border p-4">
-                        <p className="font-medium">
-                            {action.user.name}
-                        </p>
+                        <p className="font-medium">{action.user.name}</p>
                         <p className="mt-1 break-all text-sm text-muted-foreground">
                             {action.user.email}
                         </p>

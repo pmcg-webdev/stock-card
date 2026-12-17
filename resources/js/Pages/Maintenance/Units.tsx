@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import UnitTable from "@/components/maintenance/UnitTable";
 import { LaravelPaginator, Unit } from "@/types";
+
 type Props = {
     units: LaravelPaginator<Unit>;
 };
@@ -37,7 +38,7 @@ export default function Units({ units }: Props) {
                                 id="input-field-username"
                                 type="text"
                                 placeholder="Box, Bottle, Each (etc)..."
-                                className="h-9"
+                                className="h-9 bg-white"
                             />
                             <Button size="lg" className=" w-26">
                                 Create
