@@ -8,7 +8,6 @@ import {
     createProductColumns,
     type ProductColumnOptions,
 } from "@/components/tables/product-columns";
-import { Link } from "@inertiajs/react";
 
 type Props = ProductColumnOptions & {
     data: LaravelPaginator<Product>;
@@ -75,7 +74,7 @@ export default function ProductTable({
             />
             <DataTablePagination
                 pagination={data}
-                only={["products", "filters", "flash"]}
+                only={["products", "filters"]}
                 label="Product pages"
                 rowLabel="products"
             />

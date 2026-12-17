@@ -20,8 +20,6 @@ type Props = {
 type UnitAction = { unit: Unit; type: "deactivate" | "activate" };
 
 export default function Units({ units }: Props) {
-    const { flash } = usePage<SharedProps>().props;
-
     // Action (Delete/Restore Popups) logic
     const [action, setAction] = useState<UnitAction | null>(null);
     const operation = useForm<{ operation?: string }>({});
@@ -67,15 +65,6 @@ export default function Units({ units }: Props) {
                         your inventory.
                     </p>
                 </div>
-
-                {flash?.success && (
-                    <p
-                        role="status"
-                        className="rounded-lg border bg-background px-4 py-3 text-sm"
-                    >
-                        {flash.success}
-                    </p>
-                )}
 
                 {/* Create/Update Form */}
                 <Form

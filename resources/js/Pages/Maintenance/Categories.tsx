@@ -21,8 +21,7 @@ type CategoryAction = { category: Category; type: "deactivate" | "activate" };
 
 
 export default function Categories({ categories }: CategoryProps) {
-    const { flash } = usePage<SharedProps>().props;
-
+    
     // Action (Delete/Restore Popups) logic
     const [action, setAction] = useState<CategoryAction | null>(null);
     const operation = useForm<{ operation?: string }>({});
@@ -68,15 +67,6 @@ export default function Categories({ categories }: CategoryProps) {
                         Manage product categories and classifications.
                     </p>
                 </div>
-
-                {flash?.success && (
-                    <p
-                        role="status"
-                        className="rounded-lg border bg-background px-4 py-3 text-sm"
-                    >
-                        {flash.success}
-                    </p>
-                )}
 
                 {/* Create/Update Form */}
                 <Form

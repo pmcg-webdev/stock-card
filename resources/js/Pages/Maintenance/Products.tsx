@@ -42,7 +42,6 @@ export default function Products({
     filters,
 }: Props) {
     const page = usePage<SharedProps>();
-    const { flash } = page.props;
 
     const detailsQuery = page.url.includes("?")
         ? page.url.slice(page.url.indexOf("?"))
@@ -105,15 +104,6 @@ export default function Products({
                         Create Product
                     </Button>
                 </header>
-
-                {flash?.success && (
-                    <p
-                        role="status"
-                        className="rounded-lg border bg-background px-4 py-3 text-sm"
-                    >
-                        {flash.success}
-                    </p>
-                )}
 
                 {/* Table */}
                 <ProductTable

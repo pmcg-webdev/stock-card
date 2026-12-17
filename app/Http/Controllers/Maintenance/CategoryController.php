@@ -71,6 +71,8 @@ class CategoryController
      */
     public function update(UpdateCategoryRequest $request, Category $category, AuditLogger $logger): RedirectResponse
     {
+        $old_category_name = $category->name;
+
         $category = DB::transaction(function () use ($request, $category, $logger) {
             $category->fill($request->validated());
 
@@ -101,7 +103,7 @@ class CategoryController
             return $category;
         });
 
-        return back()->with('success', "Category {$category->name} updated.");
+        return back()->with('success', "Category {$old_category_name} updated.");
     }
 
     /**

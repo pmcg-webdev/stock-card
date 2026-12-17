@@ -79,11 +79,11 @@ class UnitController
                 return;
             }
 
-            if ($unit->isDirty('code') && $unit->products()->withTrashed()->exists()) {
-                throw ValidationException::withMessages([
-                    'name' => 'Cannot rename a unit that is referenced by products.',
-                ]);
-            }
+            // if ($unit->isDirty('name') && $unit->products()->withTrashed()->exists()) {
+            //     throw ValidationException::withMessages([
+            //         'name' => 'Cannot rename a unit that is referenced by products.',
+            //     ]);
+            // }
 
             $changes = [];
 

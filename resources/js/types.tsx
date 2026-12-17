@@ -7,6 +7,8 @@ export type SharedProps = {
     };
     flash: {
         success: string | null;
+        error: string | null;
+        info: string | null;
     };
 };
 

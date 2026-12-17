@@ -89,7 +89,7 @@ export default function UserTable({
             />
             <DataTablePagination
                 pagination={data}
-                only={["users", "flash"]}
+                only={["users"]}
                 label="User account pages"
                 rowLabel="accounts"
             />

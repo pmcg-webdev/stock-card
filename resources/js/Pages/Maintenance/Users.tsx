@@ -23,7 +23,7 @@ type Props = {
 type AccountAction = { user: User; type: "retire" | "restore" };
 
 export default function Users({ users, roles }: Props) {
-    const { auth, flash } = usePage<SharedProps>().props;
+    const { auth } = usePage<SharedProps>().props;
 
     const [editingUser, setEditingUser] = useState<User | null | undefined>(
         undefined,
@@ -81,15 +81,6 @@ export default function Users({ users, roles }: Props) {
                         Create User
                     </Button>
                 </header>
-
-                {flash?.success && (
-                    <p
-                        role="status"
-                        className="rounded-lg border bg-background px-4 py-3 text-sm"
-                    >
-                        {flash.success}
-                    </p>
-                )}
 
                 <UserTable
                     data={users}
