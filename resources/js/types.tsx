@@ -82,6 +82,21 @@ export interface TrackingType {
     name: string;
 }
 
+export type Lot = {
+    id: number;
+    product_id: number;
+    lot_number: string;
+    expiration_date: string | null;
+};
+
+export type Serial = {
+    id: number;
+    product_id: number;
+    lot_id: number | null;
+    serial_number: string;
+    expiration_date: string | null;
+};
+
 export interface Product {
     id: number;
     code: string;
@@ -91,4 +106,6 @@ export interface Product {
     tracking_type: TrackingType | null;
     requires_expiry: boolean;
     deleted_at: string | null;
+    lots?: Lot[];
+    serials?: Serial[];
 }

@@ -1,7 +1,9 @@
 import Master from "@/Layout/Master";
 import {
     Category,
+    Lot,
     Product,
+    Serial,
     TrackingType,
     Unit,
 } from "@/types";
@@ -56,17 +58,8 @@ type FormData = {
     operation?: string;
 };
 
-// temporary types
-type LotDefault = {
-    id: number;
-    lot_number: string;
-    expiration_date: string;
-};
-
-type SerialDefault = {
-    id: number;
-    serial_number: string;
-};
+type LotDefault = Omit<Lot, "product_id">;
+type SerialDefault = Omit<Serial, "product_id">;
 
 export default function Products({
     product,
@@ -74,15 +67,6 @@ export default function Products({
     units,
     trackingTypes,
 }: Props) {
-    const [lotDefaults, setLotDefaults] = useState<LotDefault[]>([
-        { id: 1, lot_number: "", expiration_date: "" },
-    ]);
-
-    const [serialDefaults, setSerialDefaults] = useState<SerialDefault[]>([
-        { id: 1, serial_number: "" },
-    ]);
-    const [nextTrackingId, setNextTrackingId] = useState(2);
-    
     // Shared Forms
     const isEditing = product !== null;
 
@@ -99,31 +83,55 @@ export default function Products({
         (tracking) => String(tracking.id) === form.data.tracking_type_id,
     );
 
+
+    // Batch Lots/Serials States
+    const [lotDefaults, setLotDefaults] = useState<LotDefault[]>(
+        () => product?.lots?.map(({ product_id, ...lot }) => lot) ?? [],
+    );
+    const [serialDefaults, setSerialDefaults] = useState<SerialDefault[]>(
+        () => product?.serials?.map(({ product_id, ...serial }) => serial) ?? [],
+    );
+
+    const [nextTrackingId, setNextTrackingId] = useState(-1);
+
+
     // Create/Edit Submissions
     function submit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        form.transform((data) => {
-            const payload: Partial<FormData> = { ...data };
+        form.transform(({category_id, unit_id, ...data}) => ({
+            ...data,
 
-            if (product) {
-                if (data.category_id === String(product.category?.id)) {
-                    delete payload.category_id;
-                }
+            ...(!product || category_id !== String(product.category?.id)
+                ? { category_id }
+                : {}),
 
-                if (data.unit_id === String(product.unit?.id)) {
-                    delete payload.unit_id;
-                }
-            }
+            ...(!product || unit_id !== String(product.unit?.id)
+                ? { unit_id }
+                : {}),
 
-            return payload;
-        })
+            lots:
+                trackingMode?.code === "LOT" ||
+                trackingMode?.code === "SERIAL"
+                    ? lotDefaults
+                        .filter((lot) => lot.id < 0)
+                        .map(({ id, ...lot }) => lot)
+                    : [],
+
+            serials:
+                trackingMode?.code === "SERIAL"
+                    ? serialDefaults
+                        .filter((serial) => serial.id < 0)
+                        .map(({ id, lot_id, ...serial }) => serial)
+                    : [],
+        }));
 
         form.submit(
             product ? "patch" : "post",
             product ? `/products/${product.id}` : "/products",
         );
     }
+
 
     // Dropdown Data's
     const categoryOptions = categories.map((category) => ({
@@ -346,7 +354,7 @@ export default function Products({
                                     </RadioGroup>
 
                                     {/* Expiration Requirement */}
-                                    {trackingMode?.code === "LOT" && (
+                                    {/* {trackingMode?.code === "LOT" && ( */}
                                         <Field orientation="horizontal" className="px-3 py-2 items-center border rounded-sm">
                                             <FieldContent>
                                                 <FieldLabel htmlFor="requires-expiry">
@@ -362,7 +370,7 @@ export default function Products({
                                                 }
                                             />
                                         </Field>
-                                    )}
+                                    {/* )} */}
 
                                     {/* LOT DEFAULTS */}
                                     {trackingMode?.code === "LOT" && (
@@ -388,13 +396,12 @@ export default function Products({
                                                             {
                                                                 id: nextTrackingId,
                                                                 lot_number: "",
-                                                                expiration_date: "",
+                                                                expiration_date: null,
                                                             },
                                                         ]);
-                                                        setNextTrackingId(
-                                                            (prev) => prev + 1,
-                                                        );
-                                                    }}
+
+                                                        setNextTrackingId((prev) => prev - 1);
+                                                    }}  
                                                 >
                                                     <Plus className="size-3.5" />
                                                     Add Lot
@@ -422,6 +429,7 @@ export default function Products({
                                                                 placeholder="Enter lot number"
                                                                 autoComplete="off"
                                                                 className="h-9"
+                                                                disabled={lot.id > 0}
                                                                 onChange={(e) =>
                                                                     setLotDefaults(
                                                                         (prev) =>
@@ -456,6 +464,7 @@ export default function Products({
                                                                         <Button
                                                                             type="button"
                                                                             variant="outline"
+                                                                            disabled={lot.id > 0}
                                                                             className="h-9 w-full justify-between bg-white px-3 font-normal"
                                                                         >
                                                                             {lot.expiration_date
@@ -523,10 +532,7 @@ export default function Products({
                                                             variant="ghost"
                                                             size="icon"
                                                             className="size-9 text-muted-foreground hover:text-destructive"
-                                                            disabled={
-                                                                lotDefaults.length ===
-                                                                1
-                                                            }
+                                                            disabled={lot.id > 0}
                                                             onClick={() =>
                                                                 setLotDefaults(
                                                                     (prev) =>
@@ -572,13 +578,14 @@ export default function Products({
                                                                 ...prev,
                                                                 {
                                                                     id: nextTrackingId,
-                                                                    serial_number:
-                                                                        "",
+                                                                    lot_id: null,
+                                                                    serial_number: "",
+                                                                    expiration_date: null,
                                                                 },
                                                             ],
                                                         );
                                                         setNextTrackingId(
-                                                            (prev) => prev + 1,
+                                                            (prev) => prev - 1,
                                                         );
                                                     }}
                                                 >
@@ -608,6 +615,7 @@ export default function Products({
                                                                 placeholder="Enter serial number"
                                                                 autoComplete="off"
                                                                 className="h-9"
+                                                                disabled={serial.id > 0}
                                                                 onChange={(e) =>
                                                                     setSerialDefaults(
                                                                         (prev) =>
@@ -636,10 +644,7 @@ export default function Products({
                                                             variant="ghost"
                                                             size="icon"
                                                             className="size-9 text-muted-foreground hover:text-destructive"
-                                                            disabled={
-                                                                serialDefaults.length ===
-                                                                1
-                                                            }
+                                                            disabled={serial.id > 0}
                                                             onClick={() =>
                                                                 setSerialDefaults(
                                                                     (prev) =>
@@ -668,11 +673,14 @@ export default function Products({
 
                 {/* Form Actions */}
                 <div className="flex justify-end gap-2">
-                    <Link href="/products">
-                        <Button variant="outline" className="h-10">
-                            Cancel
-                        </Button>
-                    </Link>
+                    <Button
+                        variant="outline"
+                        className="h-10"
+                        nativeButton={false}
+                        render={<Link href="/products" />}
+                    >
+                        Cancel
+                    </Button>
 
                     <Button 
                         form="product-form"

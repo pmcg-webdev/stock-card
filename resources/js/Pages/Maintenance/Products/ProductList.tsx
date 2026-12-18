@@ -19,7 +19,7 @@ import {
     Unit,
     User,
 } from "@/types";
-import { Head, useForm, usePage } from "@inertiajs/react";
+import { Head, Link, useForm, usePage } from "@inertiajs/react";
 import { Plus } from "lucide-react";
 import { ReactNode, useCallback, useState } from "react";
 
@@ -103,12 +103,14 @@ export default function Products({
                             tracking requirements.
                         </p>
                     </div>
-                    <Button
-                        className="h-10 min-w-3 self-end cursor-pointer"
-                    >
-                        <Plus aria-hidden="true" />
-                        Create Product
-                    </Button>
+                    <Link href="/products/create" className="self-end">                
+                        <Button
+                            className="h-10 min-w-3 cursor-pointer"
+                        >
+                            <Plus aria-hidden="true" />
+                            Create Product
+                        </Button>
+                    </Link>
                 </header>
 
                 {/* Table */}
