@@ -97,7 +97,7 @@ class ProductController
                 ->get(['id', 'code', 'name']);
 
 
-        return Inertia::render('Maintenance/Products', [
+        return Inertia::render('Maintenance/Products/ProductList', [
             'products' => $products,
             'filters' => [
                 'search' => $search,
@@ -112,6 +112,18 @@ class ProductController
             'categories' => $categories,
             'units' => $units,
             'trackingTypes' => $trackTypes,
+        ]);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        //
+
+        return Inertia::render('Maintenance/Products/ProductForm', [
+            'method' => 'create',
         ]);
     }
 
@@ -145,6 +157,18 @@ class ProductController
         return response()->json(
             $product->load(['category', 'unit', 'trackingType'])
         );
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(Product $product)
+    {
+        //
+
+        return Inertia::render('Maintenance/Products/ProductForm', [
+            'method' => 'edit',
+        ]);
     }
 
     /**

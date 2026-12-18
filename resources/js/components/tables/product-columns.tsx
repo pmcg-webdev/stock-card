@@ -2,6 +2,13 @@ import { Button } from "@/components/ui/button";
 import type { Product } from "@/types";
 import { createColumnHelper } from "@tanstack/react-table";
 import type { DataTableFeatures } from "./data-table-features";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import { Ellipsis, Pencil, Power, PowerOff } from "lucide-react";
 
 export type ProductColumnOptions = {
     detailsQuery: string;
@@ -71,46 +78,89 @@ export function createProductColumns({
         }),
         columnHelper.accessor("deleted_at", {
             header: "Status",
-            cell: ({ getValue }) => (
-                <span
-                    className={`inline-flex rounded-md border px-2 py-1 text-xs ${getValue() ? "text-muted-foreground" : "font-medium"}`}
-                >
-                    {getValue() ? "Archive" : "Active"}
-                </span>
-            ),
+            cell: ({ getValue }) => {
+                const isInactive = Boolean(getValue());
+
+                return (
+                    <span
+                        className={`
+                    inline-flex items-center gap-1.5 rounded-md px-2 py-0.5
+                    text-[11px] font-medium
+                    ${
+                        isInactive
+                            ? "bg-muted text-muted-foreground"
+                            : "bg-emerald-500/10 text-emerald-600"
+                    }
+                `}
+                    >
+                        <span
+                            className={`size-1.5 rounded-full ${
+                                isInactive
+                                    ? "bg-muted-foreground"
+                                    : "bg-emerald-500"
+                            }`}
+                        />
+                        {isInactive ? "Inactive" : "Active"}
+                    </span>
+                );
+            },
         }),
         columnHelper.display({
             id: "actions",
             header: () => <div className="text-right">Actions</div>,
             cell: ({ row }) => {
                 const product = row.original;
+                const isInactive = Boolean(product.deleted_at);
+
+                if (isInactive) {
+                    return (
+                        <div className="flex justify-end">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 gap-1.5 px-2.5 text-xs text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700"
+                                onClick={() => onAction(product, "restore")}
+                            >
+                                <Power className="size-3.5" />
+                                Activate
+                            </Button>
+                        </div>
+                    );
+                }
                 
                 return (
-                    <div className="flex justify-end gap-2">
-                        {!product.deleted_at && (
-                            <Button
-                                key="edit"
-                                variant="outline"
-                                className="h-9"
-                                onClick={() => onEdit(product)}
-                            >
-                                Edit
-                            </Button>
-                        )}
+                    <div className="flex justify-end">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger
+                                render={
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-7"
+                                        aria-label={`Actions for ${product.description}`}
+                                    >
+                                        <Ellipsis className="size-4" />
+                                    </Button>
+                                }
+                            />
 
-                        <Button
-                            key="actions"
-                            variant={product.deleted_at ? "outline" : "ghost"}
-                            className="h-9"
-                            onClick={() =>
-                                onAction(
-                                    product,
-                                    product.deleted_at ? "restore" : "archive",
-                                )
-                            }
-                        >
-                            {product.deleted_at ? "Restore" : "Archive"}
-                        </Button>
+                            <DropdownMenuContent align="end" className="w-40">
+                                <DropdownMenuItem 
+                                    onClick={() => onEdit(product)}
+                                >
+                                    <Pencil className="size-4" />
+                                    Edit
+                                </DropdownMenuItem>
+
+                                <DropdownMenuItem 
+                                    variant="destructive"
+                                    onClick={() => onAction(product, "archive")}
+                                >
+                                    <PowerOff className="size-4" />
+                                    Deactivate
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
                 );
             },

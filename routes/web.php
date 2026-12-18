@@ -57,7 +57,7 @@ Route::middleware('auth')->group(function (): void {
         Route::patch('/units/{unit}/restore', [UnitController::class, 'restore'])->withTrashed()->name('units.restore');
 
         // Products
-        Route::apiResource('products', ProductController::class)->withTrashed(['show']);
+        Route::resource('products', ProductController::class)->withTrashed(['show']);
         Route::patch('/products/{product}/restore', [ProductController::class, 'restore',])->withTrashed()->name('products.restore');
     });
 
