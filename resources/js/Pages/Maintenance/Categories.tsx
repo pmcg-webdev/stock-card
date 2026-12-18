@@ -19,13 +19,11 @@ type CategoryProps = {
 };
 type CategoryAction = { category: Category; type: "deactivate" | "activate" };
 
-
 export default function Categories({ categories }: CategoryProps) {
-    
     // Action (Delete/Restore Popups) logic
     const [action, setAction] = useState<CategoryAction | null>(null);
     const operation = useForm<{ operation?: string }>({});
-    
+
     function submitAction() {
         if (!action || operation.processing) return;
         operation.submit(
@@ -54,7 +52,6 @@ export default function Categories({ categories }: CategoryProps) {
 
     // Form (Create/Update) Logic
     const [editCategory, setEditCategory] = useState<Category | null>(null);
-
 
     return (
         <>
@@ -96,21 +93,23 @@ export default function Categories({ categories }: CategoryProps) {
                                         placeholder="Box, Bottle, Each (etc)..."
                                         className="h-9 bg-white"
                                     />
-                                        <Button
-                                            type="submit"
-                                            size="lg"
-                                            className="w-26"
-                                            disabled={processing}
-                                        >
-                                            {editCategory ? "Update" : "Create"}
-                                        </Button>
+                                    <Button
+                                        type="submit"
+                                        size="lg"
+                                        className="w-26"
+                                        disabled={processing}
+                                    >
+                                        {editCategory ? "Update" : "Create"}
+                                    </Button>
                                     {editCategory && (
                                         <Button
                                             type="button"
                                             variant="outline"
                                             size="lg"
                                             disabled={processing}
-                                            onClick={() => setEditCategory(null)}
+                                            onClick={() =>
+                                                setEditCategory(null)
+                                            }
                                         >
                                             Cancel
                                         </Button>
@@ -131,7 +130,7 @@ export default function Categories({ categories }: CategoryProps) {
                     )}
                 </Form>
 
-                <CategoryTable 
+                <CategoryTable
                     data={categories}
                     onAction={openAction}
                     onEdit={setEditCategory}
@@ -157,9 +156,7 @@ export default function Categories({ categories }: CategoryProps) {
                         : "Deactivate category"
                 }
                 confirmVariant={
-                    action?.type === "deactivate"
-                        ? "destructive"
-                        : "default"
+                    action?.type === "deactivate" ? "destructive" : "default"
                 }
                 processing={operation.processing}
                 error={operation.errors.operation}
@@ -168,9 +165,7 @@ export default function Categories({ categories }: CategoryProps) {
             >
                 {action && (
                     <div className="rounded-lg border p-4">
-                        <p className="font-medium">
-                            {action.category.name}
-                        </p>
+                        <p className="font-medium">{action.category.name}</p>
                         <p className="mt-1 break-all text-sm text-muted-foreground">
                             {action.category.code}
                         </p>

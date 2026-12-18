@@ -21,7 +21,6 @@ import {
 
 import {
     ChevronDown,
-    Rotate3d,
     Wrench,
     Waypoints,
     FileBarChart,
