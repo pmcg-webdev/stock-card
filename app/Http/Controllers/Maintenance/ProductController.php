@@ -120,10 +120,24 @@ class ProductController
      */
     public function create()
     {
-        //
+        // Dropdown Data
+        $categories = Category::withTrashed()->orderBy('name')->get(['id', 'name', 'deleted_at']);
+        $units = Unit::withTrashed()->orderBy('name')->get(['id', 'name', 'deleted_at']);
+        $trackTypes = TrackingType::query()
+                ->whereIn('code', [
+                    TrackingType::LOT,
+                    TrackingType::SERIAL,
+                ])
+                ->orderBy('code')
+                ->get(['id', 'code', 'name']);
 
+        // dd($trackTypes->toArray());
+        
         return Inertia::render('Maintenance/Products/ProductForm', [
-            'method' => 'create',
+            'product' => null,
+            'categories' => $categories,
+            'units' => $units,
+            'trackingTypes' => $trackTypes,
         ]);
     }
 
@@ -146,7 +160,7 @@ class ProductController
             return $product;
         });
 
-        return back()->with('success', "Product {$product->code} created.");
+        return redirect('/products')->with('success', "Product {$product->code} created.");
     }
 
     /**
@@ -164,10 +178,29 @@ class ProductController
      */
     public function edit(Product $product)
     {
-        //
+        // Dropdown Data
+        $categories = Category::withTrashed()->orderBy('name')->get(['id', 'name', 'deleted_at']);
+        $units = Unit::withTrashed()->orderBy('name')->get(['id', 'name', 'deleted_at']);
+        $trackTypes = TrackingType::query()
+                ->whereIn('code', [
+                    TrackingType::LOT,
+                    TrackingType::SERIAL,
+                ])
+                ->orderBy('code')
+                ->get(['id', 'code', 'name']);
+
+        // Product
+        $data = $product->load([
+            'category' => fn ($query) => $query->withTrashed(),
+            'unit' => fn ($query) => $query->withTrashed(),
+            'trackingType',
+        ]);
 
         return Inertia::render('Maintenance/Products/ProductForm', [
-            'method' => 'edit',
+            'product' => $data,
+            'categories' => $categories,
+            'units' => $units,
+            'trackingTypes' => $trackTypes,
         ]);
     }
 
@@ -206,7 +239,7 @@ class ProductController
             return $product;
         });
 
-        return back()->with('success', "Product {$product->code} updated.");
+        return redirect('/products')->with('success', "Product {$product->code} updated.");
     }
 
     /**

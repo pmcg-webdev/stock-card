@@ -50,14 +50,12 @@ export default function Products({
     filters,
 }: Props) {
     const page = usePage<SharedProps>();
-    const { flash } = page.props;
 
     const detailsQuery = page.url.includes("?")
         ? page.url.slice(page.url.indexOf("?"))
         : "";
 
     // CRUD Operations
-    const [editingProduct, setEditingProduct] = useState<Product | null>();
     const [action, setAction] = useState<ProductAction | null>(null);
     const operation = useForm<{
         operation?: string;
@@ -107,42 +105,19 @@ export default function Products({
                     </div>
                     <Button
                         className="h-10 min-w-3 self-end cursor-pointer"
-                        onClick={() => setEditingProduct(null)}
                     >
                         <Plus aria-hidden="true" />
                         Create Product
                     </Button>
                 </header>
 
-                {flash?.success && (
-                    <p
-                        role="status"
-                        className="rounded-lg border bg-background px-4 py-3 text-sm"
-                    >
-                        {flash.success}
-                    </p>
-                )}
-
                 {/* Table */}
                 <ProductTable
                     data={products}
                     detailsQuery={detailsQuery}
-                    onEdit={setEditingProduct}
                     onAction={openAction}
                 />
             </div>
-
-            {/* Product Modal Form */}
-            {editingProduct !== undefined && (
-                <ProductForm
-                    key={editingProduct?.id ?? "create"}
-                    product={editingProduct}
-                    categories={categories}
-                    units={units}
-                    trackingTypes={trackingTypes}
-                    onClose={() => setEditingProduct(undefined)}
-                />
-            )}
 
             {/* Product Confirmation Popups */}
             <ConfirmationModal

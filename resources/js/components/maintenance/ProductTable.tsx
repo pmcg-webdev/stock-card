@@ -16,16 +16,14 @@ type Props = ProductColumnOptions & {
 export default function ProductTable({
     data,
     detailsQuery,
-    onEdit,
     onAction,
 }: Props) {
     const columns = useMemo(
         () => createProductColumns({
             detailsQuery,
-            onEdit,
             onAction,
         }),
-        [detailsQuery, onEdit, onAction],
+        [detailsQuery, onAction],
     );
 
     const table = useTable({

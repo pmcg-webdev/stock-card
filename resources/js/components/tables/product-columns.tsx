@@ -9,10 +9,10 @@ import {
     DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { Ellipsis, Pencil, Power, PowerOff } from "lucide-react";
+import { router } from "@inertiajs/react";
 
 export type ProductColumnOptions = {
     detailsQuery: string;
-    onEdit:   (product: Product) => void;
     onAction: (product: Product, type: "archive" | "restore") => void;
 };
 
@@ -20,7 +20,6 @@ const columnHelper = createColumnHelper<DataTableFeatures, Product>();
 
 export function createProductColumns({
     detailsQuery,
-    onEdit,
     onAction,
 }: ProductColumnOptions) {
     return columnHelper.columns([
@@ -146,7 +145,7 @@ export function createProductColumns({
 
                             <DropdownMenuContent align="end" className="w-40">
                                 <DropdownMenuItem 
-                                    onClick={() => onEdit(product)}
+                                    onClick={() => router.visit(`/products/${product.id}/edit`)}
                                 >
                                     <Pencil className="size-4" />
                                     Edit
