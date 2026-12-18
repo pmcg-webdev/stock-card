@@ -1,6 +1,9 @@
 // ------------------------------------
 // Global / Default Props
 // ------------------------------------
+
+import type { LucideIcon } from "lucide-react";
+
 export type SharedProps = {
     auth: {
         user: AuthUser | null;
@@ -108,4 +111,16 @@ export interface Product {
     deleted_at: string | null;
     lots?: Lot[];
     serials?: Serial[];
+}
+
+export interface NavItem {
+    title: string;
+    href: string;
+    icon?: LucideIcon;
+}
+
+export interface NavGroup {
+    title: string;
+    icon: LucideIcon;
+    items: NavItem[];
 }

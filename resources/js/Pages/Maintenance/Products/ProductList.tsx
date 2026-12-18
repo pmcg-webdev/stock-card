@@ -1,15 +1,7 @@
 import Master from "@/Layout/Master";
 import { ConfirmationModal } from "@/components/confirmation-modal";
-import ProductForm from "@/components/maintenance/ProductForm";
 import ProductTable from "@/components/maintenance/ProductTable";
 import { Button } from "@/components/ui/button";
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
 import {
     Category,
     LaravelPaginator,
@@ -19,9 +11,10 @@ import {
     Unit,
     User,
 } from "@/types";
-import { Head, Link, useForm, usePage } from "@inertiajs/react";
+import { Head, router, Link, useForm, usePage } from "@inertiajs/react";
 import { Plus } from "lucide-react";
 import { ReactNode, useCallback, useState } from "react";
+import ProductToolbar, { ProductStatus } from "./ProductToolbar";
 
 export type ProductFiltersData = {
     search: string;
@@ -57,6 +50,7 @@ export default function Products({
 
     // CRUD Operations
     const [action, setAction] = useState<ProductAction | null>(null);
+    const [status, setStatus] = useState<ProductStatus>("all");
     const operation = useForm<{
         operation?: string;
     }>({});
@@ -91,7 +85,7 @@ export default function Products({
     return (
         <>
             <Head title="Units" />
-            <div className="mx-auto w-full max-w-6xl space-y-6">
+            <div className="mx-auto w-full  space-y-6">
                 {/* Header */}
                 <header className="flex flex-wrap items-start justify-between gap-4">
                     <div>
@@ -103,15 +97,24 @@ export default function Products({
                             tracking requirements.
                         </p>
                     </div>
-                    <Link href="/products/create" className="self-end">                
+                    {/* <Link href="/products/create" className="self-end">                
                         <Button
                             className="h-10 min-w-3 cursor-pointer"
                         >
                             <Plus aria-hidden="true" />
                             Create Product
                         </Button>
-                    </Link>
+                    </Link> */}
                 </header>
+
+                <ProductToolbar
+                    status={status}
+                    onStatusChange={setStatus}
+                    categories={categories}
+                    units={units}
+                    trackingTypes={trackingTypes}
+                    onCreate={() => router.visit("/products/create")}
+                />
 
                 {/* Table */}
                 <ProductTable

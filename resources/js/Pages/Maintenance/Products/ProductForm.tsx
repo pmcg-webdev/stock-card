@@ -170,9 +170,9 @@ export default function Products({
                     id="product-form"
                     onSubmit={submit}
                 >
-                    <div className="grid grid-cols-1 items-start gap-6 ">
+                    <div className="grid grid-cols-1 items-start gap-6">
                         {/* LEFT COLUMN - Product Details */}
-                        <div className="space-y-4">
+                        <div className="space-y-6">
                             {/* Product Information */}
                             <FieldSet className="rounded-lg border bg-muted/40 p-4">
                                 <FieldTitle>Product Information</FieldTitle>
