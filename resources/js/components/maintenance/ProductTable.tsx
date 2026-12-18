@@ -20,11 +20,12 @@ export default function ProductTable({
     onAction,
 }: Props) {
     const columns = useMemo(
-        () => createProductColumns({
-            detailsQuery,
-            onEdit,
-            onAction,
-        }),
+        () =>
+            createProductColumns({
+                detailsQuery,
+                onEdit,
+                onAction,
+            }),
         [detailsQuery, onEdit, onAction],
     );
 
@@ -52,17 +53,19 @@ export default function ProductTable({
     return (
         <section
             aria-label="Products"
-            className="overflow-hidden rounded-xl border shadow bg-muted/40"
+            className="overflow-hidden rounded-xl border bg-background shadow-sm"
         >
             <DataTable
                 table={table}
                 label="User accounts"
                 caption="User accounts, access roles, and available actions"
-                className="min-w-160 shadow"
+                className="min-w-160 "
                 emptyState={
                     <>
                         <p className="font-medium">
-                            {data.total ? "No products on this page" : "No products found"}
+                            {data.total
+                                ? "No products on this page"
+                                : "No products found"}
                         </p>
                         <p className="mt-2 text-sm text-muted-foreground">
                             {data.total

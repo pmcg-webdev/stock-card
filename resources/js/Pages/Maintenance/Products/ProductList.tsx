@@ -1,15 +1,7 @@
 import Master from "@/Layout/Master";
 import { ConfirmationModal } from "@/components/confirmation-modal";
-import ProductForm from "@/components/maintenance/ProductForm";
 import ProductTable from "@/components/maintenance/ProductTable";
 import { Button } from "@/components/ui/button";
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
 import {
     Category,
     LaravelPaginator,
@@ -19,9 +11,10 @@ import {
     Unit,
     User,
 } from "@/types";
-import { Head, useForm, usePage } from "@inertiajs/react";
+import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
 import { Plus } from "lucide-react";
 import { ReactNode, useCallback, useState } from "react";
+import ProductToolbar, { ProductStatus } from "./ProductToolbar";
 
 export type ProductFiltersData = {
     search: string;
@@ -59,6 +52,7 @@ export default function Products({
     // CRUD Operations
     const [editingProduct, setEditingProduct] = useState<Product | null>();
     const [action, setAction] = useState<ProductAction | null>(null);
+    const [status, setStatus] = useState<ProductStatus>("all");
     const operation = useForm<{
         operation?: string;
     }>({});
@@ -93,7 +87,7 @@ export default function Products({
     return (
         <>
             <Head title="Units" />
-            <div className="mx-auto w-full max-w-6xl space-y-6">
+            <div className="mx-auto w-full  space-y-6">
                 {/* Header */}
                 <header className="flex flex-wrap items-start justify-between gap-4">
                     <div>
@@ -105,13 +99,6 @@ export default function Products({
                             tracking requirements.
                         </p>
                     </div>
-                    <Button
-                        className="h-10 min-w-3 self-end cursor-pointer"
-                        onClick={() => setEditingProduct(null)}
-                    >
-                        <Plus aria-hidden="true" />
-                        Create Product
-                    </Button>
                 </header>
 
                 {flash?.success && (
@@ -123,6 +110,15 @@ export default function Products({
                     </p>
                 )}
 
+                <ProductToolbar
+                    status={status}
+                    onStatusChange={setStatus}
+                    categories={categories}
+                    units={units}
+                    trackingTypes={trackingTypes}
+                    onCreate={() => router.visit("/products/create")}
+                />
+
                 {/* Table */}
                 <ProductTable
                     data={products}
@@ -131,18 +127,6 @@ export default function Products({
                     onAction={openAction}
                 />
             </div>
-
-            {/* Product Modal Form */}
-            {editingProduct !== undefined && (
-                <ProductForm
-                    key={editingProduct?.id ?? "create"}
-                    product={editingProduct}
-                    categories={categories}
-                    units={units}
-                    trackingTypes={trackingTypes}
-                    onClose={() => setEditingProduct(undefined)}
-                />
-            )}
 
             {/* Product Confirmation Popups */}
             <ConfirmationModal
