@@ -21,20 +21,11 @@ import {
 
 import {
     ChevronDown,
-    Wrench,
-    Waypoints,
-    FileBarChart,
-    PackageSearch,
-    FileSpreadsheet,
-    CalendarClock,
-    ChartNoAxesCombined,
     EllipsisVertical,
     UserRound,
     LogOut,
     Logs,
 } from "lucide-react";
-
-import { Link } from "@inertiajs/react";
 
 import {
     DropdownMenu,
@@ -48,7 +39,52 @@ import {
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+import { workspaceNavigation, reportsNavigation } from "./navconfig";
+import { NavGroup } from "@/types";
+import { useEffect, useState } from "react";
+import { usePage, Link } from "@inertiajs/react";
+
 export default function AppSidebar() {
+    const { url } = usePage();
+
+    const isActive = (href: string) => {
+        if (href === "#") return false;
+
+        const currentPath = url.split("?")[0].replace(/\/$/, "");
+        const targetPath = href.replace(/\/$/, "");
+
+        return (
+            currentPath === targetPath ||
+            currentPath.startsWith(`${targetPath}/`)
+        );
+    };
+
+    const isGroupActive = (group: NavGroup) =>
+        group.items.some((item) => isActive(item.href));
+
+    const [openGroups, setOpenGroups] = useState<string[]>(() =>
+        workspaceNavigation.filter(isGroupActive).map((group) => group.title),
+    );
+
+    useEffect(() => {
+        setOpenGroups((current) => [
+            ...new Set([
+                ...current,
+                ...workspaceNavigation
+                    .filter(isGroupActive)
+                    .map((group) => group.title),
+            ]),
+        ]);
+    }, [url]);
+
+    const toggleGroup = (title: string, open: boolean) => {
+        setOpenGroups((current) =>
+            open
+                ? [...new Set([...current, title])]
+                : current.filter((group) => group !== title),
+        );
+    };
+
     return (
         <Sidebar variant="inset" collapsible="icon">
             {/* Branding */}
@@ -84,169 +120,97 @@ export default function AppSidebar() {
             {/* Navigation */}
             <SidebarContent>
                 {/* Workspace */}
+
                 <SidebarGroup>
                     <SidebarGroupLabel>Workspace</SidebarGroupLabel>
 
                     <SidebarMenu>
-                        {/* Maintenance */}
-                        <Collapsible defaultOpen className="group/collapsible">
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    render={<CollapsibleTrigger />}
-                                    tooltip="Maintenance"
+                        {workspaceNavigation.map((group) => {
+                            const GroupIcon = group.icon;
+                            const active = isGroupActive(group);
+                            const isOpen = openGroups.includes(group.title);
+
+                            return (
+                                <Collapsible
+                                    key={group.title}
+                                    open={isOpen}
+                                    onOpenChange={(open) =>
+                                        toggleGroup(group.title, open)
+                                    }
+                                    className="group/collapsible"
                                 >
-                                    <Wrench />
-                                    <span>Maintenance</span>
-                                    <ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
-                                </SidebarMenuButton>
+                                    <SidebarMenuItem>
+                                        <SidebarMenuButton
+                                            render={<CollapsibleTrigger />}
+                                            tooltip={group.title}
+                                            className={
+                                                active
+                                                    ? "bg-sidebar-accent/50 text-sidebar-accent-foreground font-semibold"
+                                                    : ""
+                                            }
+                                        >
+                                            <GroupIcon />
+                                            <span>{group.title}</span>
+                                            <ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
+                                        </SidebarMenuButton>
 
-                                <CollapsibleContent>
-                                    <SidebarMenuSub>
-                                        <SidebarMenuSubItem>
-                                            <SidebarMenuSubButton
-                                                size="sm"
-                                                render={<Link href="/units" />}
-                                            >
-                                                <span>Unit</span>
-                                            </SidebarMenuSubButton>
-                                        </SidebarMenuSubItem>
-
-                                        <SidebarMenuSubItem>
-                                            <SidebarMenuSubButton
-                                                size="sm"
-                                                render={
-                                                    <Link href="/categories" />
-                                                }
-                                            >
-                                                <span>Category</span>
-                                            </SidebarMenuSubButton>
-                                        </SidebarMenuSubItem>
-
-                                        <SidebarMenuSubItem>
-                                            <SidebarMenuSubButton
-                                                size="sm"
-                                                render={
-                                                    <Link href="/products" />
-                                                }
-                                            >
-                                                <span>Product</span>
-                                            </SidebarMenuSubButton>
-                                        </SidebarMenuSubItem>
-
-                                        <SidebarMenuSubItem>
-                                            <SidebarMenuSubButton
-                                                size="sm"
-                                                render={<Link href="/users" />}
-                                            >
-                                                <span>Accounts</span>
-                                            </SidebarMenuSubButton>
-                                        </SidebarMenuSubItem>
-                                    </SidebarMenuSub>
-                                </CollapsibleContent>
-                            </SidebarMenuItem>
-                        </Collapsible>
-
-                        {/* Transaction */}
-                        <Collapsible defaultOpen className="group/collapsible">
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    render={<CollapsibleTrigger />}
-                                    tooltip="Transaction"
-                                >
-                                    <Waypoints />
-                                    <span>Transaction</span>
-                                    <ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
-                                </SidebarMenuButton>
-
-                                <CollapsibleContent>
-                                    <SidebarMenuSub>
-                                        <SidebarMenuSubItem>
-                                            <SidebarMenuSubButton
-                                                size="sm"
-                                                render={<Link href="#" />}
-                                            >
-                                                <span>Incoming</span>
-                                            </SidebarMenuSubButton>
-                                        </SidebarMenuSubItem>
-
-                                        <SidebarMenuSubItem>
-                                            <SidebarMenuSubButton
-                                                size="sm"
-                                                render={<Link href="#" />}
-                                            >
-                                                <span>Outcoming</span>
-                                            </SidebarMenuSubButton>
-                                        </SidebarMenuSubItem>
-
-                                        <SidebarMenuSubItem>
-                                            <SidebarMenuSubButton
-                                                size="sm"
-                                                render={<Link href="#" />}
-                                            >
-                                                <span>History</span>
-                                            </SidebarMenuSubButton>
-                                        </SidebarMenuSubItem>
-                                    </SidebarMenuSub>
-                                </CollapsibleContent>
-                            </SidebarMenuItem>
-                        </Collapsible>
+                                        <CollapsibleContent>
+                                            <SidebarMenuSub>
+                                                {group.items.map((item) => (
+                                                    <SidebarMenuSubItem
+                                                        key={item.title}
+                                                    >
+                                                        <SidebarMenuSubButton
+                                                            size="sm"
+                                                            isActive={isActive(
+                                                                item.href,
+                                                            )}
+                                                            className="transition-colors"
+                                                            render={
+                                                                <Link
+                                                                    href={
+                                                                        item.href
+                                                                    }
+                                                                />
+                                                            }
+                                                        >
+                                                            <span>
+                                                                {item.title}
+                                                            </span>
+                                                        </SidebarMenuSubButton>
+                                                    </SidebarMenuSubItem>
+                                                ))}
+                                            </SidebarMenuSub>
+                                        </CollapsibleContent>
+                                    </SidebarMenuItem>
+                                </Collapsible>
+                            );
+                        })}
                     </SidebarMenu>
                 </SidebarGroup>
 
                 {/* Reports */}
+
                 <SidebarGroup>
                     <SidebarGroupLabel>Reports</SidebarGroupLabel>
 
                     <SidebarMenu>
-                        <SidebarMenuItem>
-                            <SidebarMenuButton
-                                render={<Link href="#" />}
-                                tooltip="Stock Card"
-                            >
-                                <FileBarChart />
-                                <span>Stock Card</span>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
+                        {reportsNavigation.map((item) => {
+                            const ItemIcon = item.icon!;
 
-                        <SidebarMenuItem>
-                            <SidebarMenuButton
-                                render={<Link href="#" />}
-                                tooltip="Stocks"
-                            >
-                                <PackageSearch />
-                                <span>Stocks</span>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-
-                        <SidebarMenuItem>
-                            <SidebarMenuButton
-                                render={<Link href="#" />}
-                                tooltip="Stocks with PR No."
-                            >
-                                <FileSpreadsheet />
-                                <span>Stocks with PR No.</span>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-
-                        <SidebarMenuItem>
-                            <SidebarMenuButton
-                                render={<Link href="#" />}
-                                tooltip="Product Expiry"
-                            >
-                                <CalendarClock />
-                                <span>Product Expiry</span>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-
-                        <SidebarMenuItem>
-                            <SidebarMenuButton
-                                render={<Link href="#" />}
-                                tooltip="Summary"
-                            >
-                                <ChartNoAxesCombined />
-                                <span>Summary</span>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
+                            return (
+                                <SidebarMenuItem key={item.title}>
+                                    <SidebarMenuButton
+                                        render={<Link href={item.href} />}
+                                        tooltip={item.title}
+                                        isActive={isActive(item.href)}
+                                    >
+                                        <ItemIcon />
+                                        <span>{item.title}</span>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            );
+                        })}
                     </SidebarMenu>
                 </SidebarGroup>
             </SidebarContent>
