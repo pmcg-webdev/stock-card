@@ -56,6 +56,18 @@ class StoreProductRequest extends FormRequest
             ],
 
             'requires_expiry' => ['required', 'boolean'],
+
+            // OPTIONAL: Lot and Serial Batch Importing
+            'lots' => ['sometimes', 'array', 'list', 'max:100'],
+            'lots.*' => ['required', 'array:lot_number,expiration_date'],
+            'lots.*.lot_number' => ['required', 'string', 'max:60', 'distinct:ignore_case'],
+            'lots.*.expiration_date' => ['nullable', 'date_format:Y-m-d'],
+
+            'serials' => ['sometimes', 'array', 'list', 'max:100'],
+            'serials.*' => ['required', 'array:serial_number,expiration_date,lot_id'],
+            'serials.*.serial_number' => ['required', 'string', 'max:60', 'distinct:ignore_case'],
+            'serials.*.expiration_date' => ['nullable', 'date_format:Y-m-d'],
+            'serials.*.lot_id' => ['nullable', 'integer'],
         ];
     }
 
