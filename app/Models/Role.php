@@ -10,6 +10,7 @@ class Role extends Model
     public const ADMIN = 'ADMIN';
     public const SUPERVISOR = 'SUPERVISOR';
     public const ENCODER = 'ENCODER';
+    public const VIEWER = 'VIEWER';
 
     protected $fillable = [
         'code',

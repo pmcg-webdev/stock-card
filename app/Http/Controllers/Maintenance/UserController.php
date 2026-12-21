@@ -30,11 +30,7 @@ class UserController
             ->paginate(10)
             ->withQueryString();
 
-        $roles = Role::whereIn('code', [
-            Role::ADMIN,
-            Role::SUPERVISOR,
-            Role::ENCODER,
-        ])
+        $roles = Role::query()
             ->orderBy('name')
             ->get(['id', 'code', 'name']);
 

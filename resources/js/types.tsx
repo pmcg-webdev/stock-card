@@ -40,7 +40,7 @@ export interface LaravelPaginator<T> {
 // ------------------------------------
 // Specific Page Props / Helpers
 // ------------------------------------
-export type RoleCode = "ADMIN" | "SUPERVISOR" | "ENCODER";
+export type RoleCode = "ADMIN" | "SUPERVISOR" | "ENCODER" | "VIEWER";
 
 export interface Role {
     id: number;

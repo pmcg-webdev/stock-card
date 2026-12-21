@@ -26,6 +26,10 @@ class RoleSeeder extends Seeder
                 'code' => Role::ENCODER,
                 'name' => 'Encoder',
             ],
+            [
+                'code' => Role::VIEWER,
+                'name' => 'Viewer',
+            ],
         ];
 
         foreach ($roles as $role) {

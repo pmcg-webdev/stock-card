@@ -16,7 +16,9 @@ class UpdateUserRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->role?->code === Role::ADMIN;
+        return in_array($this->user()?->role?->code, [
+            Role::ADMIN
+        ], true);
     }
 
     /**

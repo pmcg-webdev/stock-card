@@ -42,6 +42,13 @@ class UserSeeder extends Seeder
                 password: config('stockcard.auth.default'),
                 roleCode: Role::ENCODER,
             );
+
+            $this->createUser(
+                name: 'Viewer User',
+                email: 'viewer@stockcard.com',
+                password: config('stockcard.auth.default'),
+                roleCode: Role::VIEWER,
+            );
         }
     }
 

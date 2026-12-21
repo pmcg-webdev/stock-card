@@ -52,7 +52,7 @@ class User extends Authenticatable
             && filled($this->email)
             && filled($this->password)
             && in_array($this->role?->code, [
-                Role::ADMIN, Role::SUPERVISOR, Role::ENCODER,
+                Role::ADMIN, Role::SUPERVISOR, Role::ENCODER, Role::VIEWER,
             ], true);
     }
 }
