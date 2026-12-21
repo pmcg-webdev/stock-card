@@ -25,38 +25,48 @@ import { ListFilter, Plus, RotateCcw, Search, X } from "lucide-react";
 
 export type ProductStatus = "all" | "active" | "archived";
 
+export type ProductFiltersData = {
+    search: string;
+    category_id: string;
+    unit_id: string;
+    tracking_type_id: string[];
+    requires_expiry: string;
+    status: "all" | "active" | "archived";
+};
+
+export type ProductFilterParams = Omit<ProductFiltersData, "tracking_type_id"> & {
+    tracking_type_id: string;
+};
+
 type ProductToolbarProps = {
-    status: ProductStatus;
-    onStatusChange: (status: ProductStatus) => void;
-    categories: Category[];
-    units: Unit[];
+    values: ProductFiltersData;
+    onChange: (values: ProductFiltersData, debounce?: boolean) => void;
+    onReset: () => void;
+    processing: boolean;
+    disabled: boolean;
+    categories: Pick<Category, "id" | "name" | "deleted_at">[];
+    units: Pick<Unit, "id" | "name" | "deleted_at">[];
     trackingTypes: TrackingType[];
     onCreate: () => void;
 };
 
-type ProductFilters = {
-    category_id: string;
-    unit_id: string;
-    tracking_type_id: string[];
-};
-
-type SingleFilterKey = Exclude<keyof ProductFilters, "tracking_type_id">;
+type SingleFilterKey = "category_id" | "unit_id";
 
 type FilterOption = {
     value: string;
     label: string;
 };
 
-const initialFilters: ProductFilters = {
-    category_id: "all",
-    unit_id: "all",
+const initialFilters = {
+    category_id: "",
+    unit_id: "",
     tracking_type_id: [],
 };
 
 const statuses: { label: string; value: ProductStatus }[] = [
     { label: "All Products", value: "all" },
     { label: "Active", value: "active" },
-    { label: "Archived", value: "archived" },
+    { label: "Inactive", value: "archived" },
 ];
 
 // Reusable searchable filter
@@ -65,18 +75,22 @@ function FilterCombobox({
     options,
     placeholder,
     onValueChange,
+    disabled
 }: {
     value: string;
     options: FilterOption[];
     placeholder: string;
     onValueChange: (value: string) => void;
+    disabled: boolean;
 }) {
+    const items = [{ value: "all", label: placeholder }, ...options];
     const selectedOption =
-        options.find((option) => option.value === value) ?? null;
+        items.find((option) => option.value === (value || "all")) ?? null;
 
     return (
         <Combobox
-            items={options}
+            items={items}
+            disabled={disabled}
             value={selectedOption}
             onValueChange={(option) => onValueChange(option?.value ?? "all")}
             itemToStringValue={(option) => option.label}
@@ -103,39 +117,41 @@ function FilterCombobox({
 }
 
 export default function ProductToolbar({
-    status,
-    onStatusChange,
+    values,
+    onChange,
+    onReset,
+    processing,
+    disabled,
     categories,
     units,
     trackingTypes,
     onCreate,
 }: ProductToolbarProps) {
-    const [search, setSearch] = useState("");
-    const [filters, setFilters] = useState<ProductFilters>(initialFilters);
+    const { search, status, ...filters } = values;
+
+    // Exactly one tracking type, zero or both mean all.
+    const hasTrackingFilter = filters.tracking_type_id.length === 1;
 
     // Count each filter group once
     const activeFilterCount = [
-        filters.category_id !== "all",
-        filters.unit_id !== "all",
-        filters.tracking_type_id.length > 0,
+        Boolean(filters.category_id),
+        Boolean(filters.unit_id),
+        hasTrackingFilter,
     ].filter(Boolean).length;
 
     // Update single-value filters
     function updateFilter(key: SingleFilterKey, value: string | null) {
-        setFilters((current) => ({
-            ...current,
-            [key]: value ?? "all",
-        }));
+        onChange({ ...values, [key]: !value || value === "all" ? "" : value });
     }
 
     // Update tracking type selections
     function toggleTrackingType(id: string, checked: boolean) {
-        setFilters((current) => ({
-            ...current,
+        onChange({
+            ...values,
             tracking_type_id: checked
-                ? [...current.tracking_type_id, id]
-                : current.tracking_type_id.filter((item) => item !== id),
-        }));
+                ? Array.from(new Set([...filters.tracking_type_id, id]))
+                : filters.tracking_type_id.filter((item) => item !== id),
+        });
     }
 
     // Resolve selected IDs into readable labels
@@ -159,7 +175,7 @@ export default function ProductToolbar({
     }
 
     function resetFilters() {
-        setFilters({ ...initialFilters });
+        onChange({ ...values, ...initialFilters, requires_expiry: "" });
     }
 
     // Collect active single-value filters for display
@@ -169,7 +185,7 @@ export default function ProductToolbar({
         value: string;
     }[] = [];
 
-    if (filters.category_id !== "all") {
+     if (filters.category_id) {
         activeSingleFilters.push({
             key: "category_id",
             label: "Category",
@@ -177,7 +193,7 @@ export default function ProductToolbar({
         });
     }
 
-    if (filters.unit_id !== "all") {
+    if (filters.unit_id) {
         activeSingleFilters.push({
             key: "unit_id",
             label: "Unit",
@@ -195,8 +211,14 @@ export default function ProductToolbar({
                         <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
 
                         <Input
+                            type="search"
                             value={search}
-                            onChange={(event) => setSearch(event.target.value)}
+                            onChange={(event) => {
+                                const search = event.target.value;
+                                onChange({ ...values, search }, search.trim() !== "");
+                            }}
+                            maxLength={255}
+                            disabled={disabled}
                             placeholder="Search products..."
                             className="h-9 bg-background pl-9"
                         />
@@ -206,7 +228,7 @@ export default function ProductToolbar({
                     <Popover>
                         <PopoverTrigger
                             render={
-                                <Button variant="outline" className="h-9 gap-2">
+                                <Button variant="outline" className="h-9 gap-2" disabled={disabled}>
                                     <ListFilter className="size-4" />
                                     Filters
                                     {activeFilterCount > 0 && (
@@ -241,7 +263,7 @@ export default function ProductToolbar({
                                     variant="ghost"
                                     size="sm"
                                     onClick={resetFilters}
-                                    disabled={activeFilterCount === 0}
+                                    disabled={disabled || (activeFilterCount === 0 && filters.tracking_type_id.length === 0)}
                                     className="h-8 gap-1.5 text-muted-foreground"
                                 >
                                     <RotateCcw className="size-3.5" />
@@ -258,10 +280,11 @@ export default function ProductToolbar({
 
                                     <FilterCombobox
                                         value={filters.category_id}
+                                        disabled={disabled}
                                         placeholder="All categories"
                                         options={categories.map((category) => ({
                                             value: String(category.id),
-                                            label: category.name,
+                                            label: `${category.name}${category.deleted_at ? " (Inactive)" : ""}`,
                                         }))}
                                         onValueChange={(value) =>
                                             updateFilter("category_id", value)
@@ -277,10 +300,11 @@ export default function ProductToolbar({
 
                                     <FilterCombobox
                                         value={filters.unit_id}
+                                        disabled={disabled}
                                         placeholder="All units"
                                         options={units.map((unit) => ({
                                             value: String(unit.id),
-                                            label: unit.name,
+                                            label: `${unit.name}${unit.deleted_at ? " (Inactive)" : ""}`,
                                         }))}
                                         onValueChange={(value) =>
                                             updateFilter("unit_id", value)
@@ -309,6 +333,7 @@ export default function ProductToolbar({
                                                 >
                                                     <Checkbox
                                                         id={`tracking-${id}`}
+                                                        disabled={disabled}
                                                         checked={checked}
                                                         onCheckedChange={(
                                                             checked,
@@ -338,14 +363,14 @@ export default function ProductToolbar({
                 </div>
 
                 {/* Create Product */}
-                <Button onClick={onCreate} className="h-9 cursor-pointer">
+                 <Button onClick={onCreate} disabled={disabled || processing} className="h-9 cursor-pointer">
                     <Plus className="size-4" />
                     Create Product
                 </Button>
             </div>
 
             {/* Status Tabs */}
-            <div className="flex items-center gap-1 border-b">
+            <div role="group" className="flex items-center gap-1 border-b">
                 {statuses.map((item) => {
                     const isActive = status === item.value;
 
@@ -353,7 +378,9 @@ export default function ProductToolbar({
                         <button
                             key={item.value}
                             type="button"
-                            onClick={() => onStatusChange(item.value)}
+                            onClick={() => onChange({ ...values, status: item.value })}
+                            disabled={disabled}
+                            aria-pressed={isActive}
                             className={`
                                 relative -mb-px cursor-pointer px-3 py-2
                                 text-sm font-medium transition-colors
@@ -371,7 +398,7 @@ export default function ProductToolbar({
             </div>
 
             {/* Active Filter Indicators */}
-            {activeFilterCount > 0 && (
+            {(activeFilterCount > 0 || search || status !== "all" || filters.requires_expiry) && (
                 <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-medium text-muted-foreground">
                         Filters:
@@ -404,7 +431,7 @@ export default function ProductToolbar({
                     ))}
 
                     {/* Tracking Type filters */}
-                    {filters.tracking_type_id.map((id) => {
+                    {hasTrackingFilter && filters.tracking_type_id.map((id) => {
                         const tracking = trackingTypes.find(
                             (item) => String(item.id) === id,
                         );
@@ -443,7 +470,8 @@ export default function ProductToolbar({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        onClick={resetFilters}
+                        onClick={onReset}
+                        disabled={disabled}
                         className="h-7 px-2 text-xs text-muted-foreground"
                     >
                         Clear all

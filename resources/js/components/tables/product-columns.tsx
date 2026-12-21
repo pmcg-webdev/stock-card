@@ -92,7 +92,7 @@ export function createProductColumns({
                     return (
                         <div className="min-w-0">
                             <p className="text-sm font-medium text-foreground/80">
-                                {getValue().toLowerCase()}
+                                {getValue()}
                             </p>
 
                             {isArchived && (
@@ -110,11 +110,9 @@ export function createProductColumns({
         columnHelper.accessor("tracking_type", {
             header: "Tracking",
             cell: ({ row }) => {
-                const trackingType = row.original.tracking_type?.name;
-
-                const isLot = trackingType?.toLowerCase().includes("lot");
-
-                const isSerial = trackingType?.toLowerCase().includes("serial");
+                const trackingType = row.original.tracking_type;
+                const isLot = trackingType?.code === "LOT";
+                const isSerial = trackingType?.code === "SERIAL";
 
                 return (
                     <div className="space-y-1.5">
@@ -137,11 +135,11 @@ export function createProductColumns({
                                 <Barcode className="size-3.5" />
                             )}
 
-                            {trackingType ?? "Unavailable"}
+                            {trackingType?.name ?? "Unavailable"}
                         </span>
 
                         <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                            {row.original.requires_expiry
+                            {isLot && row.original.requires_expiry
                                 ? "Expiry required"
                                 : "No expiration"}
                         </div>

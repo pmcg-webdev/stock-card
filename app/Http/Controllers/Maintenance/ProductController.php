@@ -43,7 +43,11 @@ class ProductController
 
         // Products Data
         $products = Product::query()
-            ->with(['category', 'unit', 'trackingType'])
+            ->with([
+                'category:id,name,deleted_at', 
+                'unit:id,name,deleted_at', 
+                'trackingType:id,code,name'
+            ])
             ->when(
                 $status === 'all',
                 fn ($query) => $query->withTrashed()
@@ -67,14 +71,14 @@ class ProductController
                     $query->where('category_id', $categoryId)
             )
             ->when(
-                $filters['unit_id'] ?? null,
-                fn ($query, $unitId) =>
-                    $query->where('unit_id', $unitId)
-            )
-            ->when(
                 $filters['tracking_type_id'] ?? null,
                 fn ($query, $trackingTypeId) =>
                     $query->where('tracking_type_id', $trackingTypeId)
+            )
+            ->when(
+                $filters['tracking_type_id'] ?? null,
+                fn ($query, $trackingTypeIds) =>
+                    $query->where('tracking_type_id', $trackingTypeIds)
             )
             ->when(
                 isset($filters['requires_expiry']),
@@ -101,7 +105,7 @@ class ProductController
         return Inertia::render('Maintenance/Products/ProductList', [
             'products' => $products,
             'filters' => [
-                'search' => $search,
+                'search' => $filters['search'] ?? '',
                 'category_id' => (string) ($filters['category_id'] ?? ''),
                 'unit_id' => (string) ($filters['unit_id'] ?? ''),
                 'tracking_type_id' => (string) ($filters['tracking_type_id'] ?? ''),
@@ -319,7 +323,7 @@ class ProductController
             );
         });
 
-        return back()->with('success', "Product {$old_product_code} archived.");
+        return back()->with('success', "Product {$old_product_code} deactivated.");
     }
 
     /*
@@ -331,7 +335,7 @@ class ProductController
     {
         if (!$product->trashed()) {
             throw ValidationException::withMessages([
-                'operation' => 'This product is not archived.',
+                'operation' => 'This product is already active.',
             ]);
         }
 
@@ -339,19 +343,19 @@ class ProductController
 
         if (!$product->category || $product->category->trashed()) {
             throw ValidationException::withMessages([
-                'operation' => 'Cannot restore a product with an unavailable category.',
+                'operation' => 'Cannot activate a product with an unavailable category.',
             ]);
         }
 
         if (!$product->unit || $product->unit->trashed()) {
             throw ValidationException::withMessages([
-                'operation' => 'Cannot restore a product with an unavailable unit.',
+                'operation' => 'Cannot activate a product with an unavailable unit.',
             ]);
         }
 
         if (!in_array($product->trackingType?->code, [TrackingType::LOT, TrackingType::SERIAL], true)) {
             throw ValidationException::withMessages([
-                'operation' => 'Cannot restore a product with an invalid tracking type.',
+                'operation' => 'Cannot activate a product with an invalid tracking type.',
             ]);
         }
 
@@ -367,7 +371,7 @@ class ProductController
             );
         });
 
-        return back()->with('success', "Product {$product->code} restored.");
+        return back()->with('success', "Product {$product->code} activated.");
     }
 
     private function addLots(Product $product, array $lots, Request $request, AuditLogger $logger): void 

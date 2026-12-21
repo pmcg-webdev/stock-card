@@ -1,8 +1,7 @@
 import Master from "@/Layout/Master";
 import { ConfirmationModal } from "@/components/confirmation-modal";
 import ProductTable from "@/components/maintenance/ProductTable";
-import { Button } from "@/components/ui/button";
-import {
+import type {
     Category,
     LaravelPaginator,
     Product,
@@ -11,29 +10,49 @@ import {
     Unit,
     User,
 } from "@/types";
-import { Head, router, Link, useForm, usePage } from "@inertiajs/react";
+import { Head, router, useForm, usePage } from "@inertiajs/react";
 import { Plus } from "lucide-react";
-import { ReactNode, useCallback, useState } from "react";
-import ProductToolbar, { ProductStatus } from "./ProductToolbar";
-
-export type ProductFiltersData = {
-    search: string;
-    category_id: string;
-    unit_id: string;
-    tracking_type_id: string;
-    requires_expiry: string;
-    status: "all" | "active" | "archived";
-};
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import ProductToolbar, { type ProductFiltersData, type ProductFilterParams } from "./ProductToolbar";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Props = {
     products: LaravelPaginator<Product>;
     categories: Category[];
     units: Unit[];
     trackingTypes: TrackingType[];
-    filters: ProductFiltersData;
+    filters: ProductFilterParams;
 };
 
 type ProductAction = { product: Product; type: "archive" | "restore" };
+
+type FilterRequest = {
+    timer?: ReturnType<typeof setTimeout>;
+    cancel?: () => void;
+};
+
+const emptyFilters: ProductFiltersData = {
+    search: "",
+    category_id: "",
+    unit_id: "",
+    tracking_type_id: [],
+    requires_expiry: "",
+    status: "all",
+};
+
+function toFilterValues(
+    filters: ProductFilterParams,
+    current?: ProductFiltersData,
+): ProductFiltersData {
+    return {
+        ...filters,
+        tracking_type_id: filters.tracking_type_id
+            ? [filters.tracking_type_id]
+            : current?.tracking_type_id.length === 2
+                ? current.tracking_type_id
+                : [],
+    };
+}
 
 export default function Products({
     products,
@@ -50,7 +69,6 @@ export default function Products({
 
     // CRUD Operations
     const [action, setAction] = useState<ProductAction | null>(null);
-    const [status, setStatus] = useState<ProductStatus>("all");
     const operation = useForm<{
         operation?: string;
     }>({});
@@ -82,9 +100,102 @@ export default function Products({
         );
     }
 
+
+    // Filters state
+    const [values, setValues] = useState(() => toFilterValues(filters));
+    const [filtering, setFiltering] = useState(false);
+    const pendingFilter = useRef<FilterRequest | null>(null);
+
+    const cancelPendingFilter = useCallback(() => {
+        const pending = pendingFilter.current;
+        pendingFilter.current = null;
+
+        if (pending?.timer !== undefined) {
+            clearTimeout(pending.timer);
+        }
+
+        pending?.cancel?.();
+    }, []);
+
+    useEffect(() => {
+        if (!filtering) {
+            setValues((current) => toFilterValues(filters, current));
+        }
+    }, [filters, filtering]);
+
+    useEffect(() => {
+        function handleHistoryNavigation() {
+            cancelPendingFilter();
+            setFiltering(false);
+        }
+
+        window.addEventListener("popstate", handleHistoryNavigation);
+
+        return () => {
+            window.removeEventListener("popstate", handleHistoryNavigation);
+            cancelPendingFilter();
+        };
+    }, [cancelPendingFilter]);
+
+    function applyFilters(next: ProductFiltersData, debounce = false) {
+        if (operation.processing) return;
+
+        cancelPendingFilter();
+        setValues(next);
+        setFiltering(true);
+
+        const request: FilterRequest = {};
+        pendingFilter.current = request;
+
+        const visit = () => {
+            if (pendingFilter.current !== request) return;
+
+            request.timer = undefined;
+
+            const query = Object.fromEntries(
+                Object.entries({
+                    ...next,
+                    search: next.search.trim(),
+                    tracking_type_id: next.tracking_type_id.length === 1
+                        ? next.tracking_type_id[0]
+                        : "",
+                }).filter(([key, value]) =>
+                    value !== "" && !(key === "status" && value === "all"),
+                ),
+            );
+
+            router.get("/products", query, {
+                only: ["products", "filters", "flash"],
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+                onCancelToken: (token) => {
+                    if (pendingFilter.current !== request) {
+                        token.cancel();
+                        return;
+                    }
+
+                    request.cancel = () => token.cancel();
+                },
+                onFinish: () => {
+                    if (pendingFilter.current !== request) return;
+
+                    pendingFilter.current = null;
+                    setFiltering(false);
+                },
+            });
+        };
+
+        if (debounce) {
+            request.timer = setTimeout(visit, 300);
+        } else {
+            visit();
+        }
+    }
+
     return (
         <>
-            <Head title="Units" />
+            <Head title="Products" />
             <div className="mx-auto w-full  space-y-6">
                 {/* Header */}
                 <header className="flex flex-wrap items-start justify-between gap-4">
@@ -97,19 +208,14 @@ export default function Products({
                             tracking requirements.
                         </p>
                     </div>
-                    {/* <Link href="/products/create" className="self-end">                
-                        <Button
-                            className="h-10 min-w-3 cursor-pointer"
-                        >
-                            <Plus aria-hidden="true" />
-                            Create Product
-                        </Button>
-                    </Link> */}
                 </header>
 
                 <ProductToolbar
-                    status={status}
-                    onStatusChange={setStatus}
+                    values={values}
+                    onChange={applyFilters}
+                    onReset={() => applyFilters(emptyFilters)}
+                    processing={filtering}
+                    disabled={operation.processing}
                     categories={categories}
                     units={units}
                     trackingTypes={trackingTypes}
@@ -120,6 +226,7 @@ export default function Products({
                 <ProductTable
                     data={products}
                     detailsQuery={detailsQuery}
+                    processing={filtering || operation.processing}
                     onAction={openAction}
                 />
             </div>
