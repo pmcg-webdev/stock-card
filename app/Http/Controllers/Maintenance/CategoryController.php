@@ -11,7 +11,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -71,12 +70,10 @@ class CategoryController
      */
     public function update(UpdateCategoryRequest $request, Category $category, AuditLogger $logger): RedirectResponse
     {
-        $old_category_name = $category->name;
-
         $category = DB::transaction(function () use ($request, $category, $logger) {
             $category->fill($request->validated());
 
-            if (! $category->isDirty()) {
+            if (!$category->isDirty()) {
                 return;
             }
 
@@ -103,7 +100,7 @@ class CategoryController
             return $category;
         });
 
-        return back()->with('success', "Category {$old_category_name} updated.");
+        return back()->with('success', "Category {$category->name} updated.");
     }
 
     /**
@@ -114,7 +111,7 @@ class CategoryController
         $category = DB::transaction(function () use ($request, $category, $logger) {
             if ($category->products()->withTrashed()->exists()) {
                 throw ValidationException::withMessages([
-                    'operation' => 'You cannot archive a category that is referenced by products.',
+                    'operation' => 'You cannot deactivate a category that is referenced by products.',
                 ]);
             }
 
@@ -131,7 +128,7 @@ class CategoryController
             return $category;
         });
 
-        return back()->with('success', "Category {$category->name} archived.");
+        return back()->with('success', "Category {$category->name} deactivated.");
     }
 
     /*
@@ -141,9 +138,9 @@ class CategoryController
     */
     public function restore(Request $request, Category $category, AuditLogger $logger): RedirectResponse
     {
-        if (! $category->trashed()) {
+        if (!$category->trashed()) {
             throw ValidationException::withMessages([
-                'operation' => 'This category is not archived.',
+                'operation' => 'This category is already active.',
             ]);
         }
 
@@ -153,7 +150,7 @@ class CategoryController
             $logger->record(
                 $request->user(),
                 AuditAction::CategoryRestored,
-                "Restored category {$category->name}.",
+                "Activated category {$category->name}.",
                 'categories',
                 $category->id,
             );
@@ -161,6 +158,6 @@ class CategoryController
             return $category;
         });
 
-        return back()->with('success', "Category {$category->name} restored.");
+        return back()->with('success', "Category {$category->name} activated.");
     }
 }

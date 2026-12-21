@@ -9,8 +9,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import UnitTable from "@/components/maintenance/UnitTable";
-import { Unit, LaravelPaginator, SharedProps } from "@/types";
-import { useForm, usePage, Form } from "@inertiajs/react";
+import { Unit, LaravelPaginator } from "@/types";
+import { useForm, Form, Head } from "@inertiajs/react";
 import { ReactNode, useCallback, useState } from "react";
 import { ConfirmationModal } from "@/components/confirmation-modal";
 
@@ -55,6 +55,7 @@ export default function Units({ units }: Props) {
 
     return (
         <>
+            <Head title="Units" />
             <div className="max-w-3xl mx-auto space-y-6">
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight">
@@ -82,13 +83,17 @@ export default function Units({ units }: Props) {
                     {({ processing, errors }) => (
                         <FieldGroup className="mt-6">
                             <Field className="p-4  bg-muted/40 border rounded-lg shadow">
-                                <FieldLabel htmlFor="input-field-username">
+                                <FieldLabel htmlFor="unit-name">
                                     Unit Name
                                 </FieldLabel>
                                 <div className="flex gap-2">
                                     <Input
-                                        id="input-field-username"
+                                        id="unit-name"
                                         name="name"
+                                        maxLength={60}
+                                        required
+                                        disabled={processing}
+                                        aria-invalid={Boolean(errors.name)}
                                         type="text"
                                         defaultValue={editUnit?.name ?? ""}
                                         placeholder="Box, Bottle, Each (etc)..."

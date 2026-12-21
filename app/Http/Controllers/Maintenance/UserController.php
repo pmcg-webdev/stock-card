@@ -31,8 +31,10 @@ class UserController
             ->withQueryString();
 
         $roles = Role::whereIn('code', [
-                Role::ADMIN, Role::SUPERVISOR, Role::ENCODER,
-            ])
+            Role::ADMIN,
+            Role::SUPERVISOR,
+            Role::ENCODER,
+        ])
             ->orderBy('name')
             ->get(['id', 'code', 'name']);
 
@@ -49,7 +51,7 @@ class UserController
     {
         $password = $request->validated('password') ?? config('stockcard.auth.default');
 
-        if (blank($password)) {
+        if (!is_string($password) || blank($password)) {
             throw ValidationException::withMessages([
                 'password' => 'A password is required.',
             ]);
@@ -95,6 +97,10 @@ class UserController
         $data = $request->safe()->only([
             'name', 'email', 'password', 'role_id',
         ]);
+
+        if (blank($data['password'] ?? null)) {
+            unset($data['password']);
+        }
 
         // Prevent users from changing their own role.
         if (
@@ -160,7 +166,7 @@ class UserController
     {
         if ($request->user()->is($user)) {
             throw ValidationException::withMessages([
-                'user' => 'You cannot delete your own account.',
+                'operation' => 'You cannot deactivate your own account.',
             ]);
         }
 
@@ -176,7 +182,7 @@ class UserController
             );
         });
 
-        return back()->with("success", "User {$user->name} retired.");
+        return back()->with('success', "User {$user->name} deactivated.");
     }
 
 
@@ -189,7 +195,7 @@ class UserController
     {
         if (! $user->trashed()) {
             throw ValidationException::withMessages([
-                'operation' => 'This account is not retired.',
+                'operation' => 'This account is already active.',
             ]);
         }
 
@@ -205,6 +211,6 @@ class UserController
             );
         });
 
-        return back()->with("success", "User {$user->name} restored.");
+        return back()->with('success', "User {$user->name} activated.");
     }
 }

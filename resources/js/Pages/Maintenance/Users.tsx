@@ -1,15 +1,8 @@
 import Master from "@/Layout/Master";
 import { Button } from "@/components/ui/button";
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
 import type { LaravelPaginator, Role, SharedProps, User } from "@/types";
 import { Head, useForm, usePage } from "@inertiajs/react";
-import { LoaderCircle, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { ConfirmationModal } from "@/components/confirmation-modal";
 import { useCallback, useState, type ReactNode } from "react";
 import UserTable from "@/components/maintenance/UserTable";
@@ -105,8 +98,8 @@ export default function Users({ users, roles }: Props) {
                 open={action !== null}
                 title={
                     action?.type === "restore"
-                        ? "Restore account?"
-                        : "Retire account?"
+                        ? "Activate account?"
+                        : "Deactivate account?"
                 }
                 description={
                     action?.type === "restore"
@@ -115,8 +108,8 @@ export default function Users({ users, roles }: Props) {
                 }
                 confirmLabel={
                     action?.type === "restore"
-                        ? "Restore account"
-                        : "Retire account"
+                        ? "Activate account"
+                        : "Deactivate account"
                 }
                 confirmVariant={
                     action?.type === "retire" ? "destructive" : "default"

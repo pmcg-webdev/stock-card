@@ -7,7 +7,6 @@ use App\Http\Requests\Maintenance\StoreUnitRequest;
 use App\Http\Requests\Maintenance\UpdateUnitRequest;
 use App\Models\Unit;
 use App\Services\AuditLogger;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -79,12 +78,6 @@ class UnitController
                 return;
             }
 
-            // if ($unit->isDirty('name') && $unit->products()->withTrashed()->exists()) {
-            //     throw ValidationException::withMessages([
-            //         'name' => 'Cannot rename a unit that is referenced by products.',
-            //     ]);
-            // }
-
             $changes = [];
 
             foreach ($unit->getDirty() as $field => $value) {
@@ -117,7 +110,7 @@ class UnitController
         $unit = DB::transaction(function () use ($request, $unit, $logger) {
             if ($unit->products()->withTrashed()->exists()) {
                 throw ValidationException::withMessages([
-                    'operation' => 'You cannot archive a unit that is referenced by products.',
+                    'operation' => 'You cannot deactivate a unit that is referenced by products.',
                 ]);
             }
 
@@ -126,7 +119,7 @@ class UnitController
             $logger->record(
                 $request->user(),
                 AuditAction::UnitRemoved,
-                "Retired unit {$unit->name}.",
+                "Deactivated unit {$unit->name}.",
                 'units',
                 $unit->id,
             );
@@ -134,7 +127,7 @@ class UnitController
             return $unit;
         });
 
-        return back()->with('success', "Unit {$unit->name} archived.");
+        return back()->with('success', "Unit {$unit->name} deactivated.");
     }
 
     /*
@@ -146,7 +139,7 @@ class UnitController
     {
         if (! $unit->trashed()) {
             throw ValidationException::withMessages([
-                'operation' => 'This unit is not archived.',
+                'operation' => 'This unit is already active.',
             ]);
         }
 
@@ -156,7 +149,7 @@ class UnitController
             $logger->record(
                 $request->user(),
                 AuditAction::UnitRestored,
-                "Restored unit {$unit->name}.",
+                "Activated unit {$unit->name}.",
                 'units',
                 $unit->id,
             );
@@ -164,6 +157,6 @@ class UnitController
             return $unit;
         });
 
-        return back()->with('success', "Unit {$unit->name} restored.");
+        return back()->with('success', "Unit {$unit->name} activated.");
     }
 }

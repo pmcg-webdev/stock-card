@@ -8,10 +8,10 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Category, LaravelPaginator, SharedProps } from "@/types";
+import { Category, LaravelPaginator } from "@/types";
 import CategoryTable from "@/components/maintenance/CategoryTable";
 import { ReactNode, useCallback, useState } from "react";
-import { Form, useForm, usePage } from "@inertiajs/react";
+import { Form, Head, useForm } from "@inertiajs/react";
 import { ConfirmationModal } from "@/components/confirmation-modal";
 
 type CategoryProps = {
@@ -55,6 +55,7 @@ export default function Categories({ categories }: CategoryProps) {
 
     return (
         <>
+            <Head title="Categories" />
             <div className="max-w-3xl mx-auto space-y-6">
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight">
@@ -81,16 +82,20 @@ export default function Categories({ categories }: CategoryProps) {
                     {({ processing, errors }) => (
                         <FieldGroup className="mt-6">
                             <Field className="p-4  bg-muted/40 border rounded-lg shadow">
-                                <FieldLabel htmlFor="input-field-username">
+                                <FieldLabel htmlFor="category-name">
                                     Category Name
                                 </FieldLabel>
                                 <div className="flex gap-2">
                                     <Input
-                                        id="input-field-username"
+                                        id="category-name"
                                         name="name"
                                         type="text"
+                                        maxLength={120}
+                                        required
+                                        disabled={processing}
                                         defaultValue={editCategory?.name ?? ""}
-                                        placeholder="Box, Bottle, Each (etc)..."
+                                        placeholder="Enter category name"
+                                        aria-invalid={Boolean(errors.name)}
                                         className="h-9 bg-white"
                                     />
                                     <Button

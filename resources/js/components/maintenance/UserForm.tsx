@@ -176,8 +176,8 @@ export default function UserForm({
                                 />
 
                                 <FieldError
-                                    id="user-role-error"
-                                    message={form.errors.role_id}
+                                    id="user-email-error"
+                                    message={form.errors.email}
                                 />
                             </Field>
 
@@ -341,6 +341,7 @@ export default function UserForm({
                                     variant="outline"
                                     type="button"
                                     className="h-10"
+                                    disabled={form.processing}
                                 >
                                     Cancel
                                 </Button>
