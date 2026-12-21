@@ -24,22 +24,27 @@ class EnsureRole
             'Your account is not authorized.'
         );
 
-        if (!empty($roles)) {
-            $levels = [
-                Role::ENCODER => 1,
-                Role::SUPERVISOR => 2,
-                Role::ADMIN => 3,
-            ];
+        $levels = [
+            Role::ENCODER => 1,
+            Role::VIEWER => 1,
+            Role::SUPERVISOR => 2,
+            Role::ADMIN => 3,
+        ];
+        $userRole = $user->role?->code;
 
+        if (!empty($roles)) {
             foreach ($roles as $role) {
                 abort_unless(isset($levels[$role]), 403, 'Invalid role requirement.');
             }
 
-            $userLevel = $levels[$user->role?->code] ?? 0;
-            $requiredLevel = min(array_map(fn ($role) => $levels[$role], $roles));
+            $userLevel = $levels[$userRole] ?? 0;
+            $requiredLevel = min(
+                array_map(fn ($role) => $levels[$role], $roles)
+            );
 
             abort_unless(
-                $userLevel >= $requiredLevel,
+                $userLevel > $requiredLevel                 # Level-above the userRole is included
+                    || in_array($userRole, $roles, true),   # If same level role, only accept the called role
                 403,
                 'You do not have permission to perform this action.'
             );

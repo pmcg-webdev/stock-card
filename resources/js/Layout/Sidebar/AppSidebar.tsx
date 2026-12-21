@@ -40,12 +40,13 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import { workspaceNavigation, reportsNavigation } from "./navconfig";
-import { NavGroup } from "@/types";
+import { NavGroup, SharedProps } from "@/types";
 import { useEffect, useState } from "react";
 import { usePage, Link } from "@inertiajs/react";
 
 export default function AppSidebar() {
-    const { url } = usePage();
+    const { url, props } = usePage<SharedProps>();
+    const { auth } = props
 
     const isActive = (href: string) => {
         if (href === "#") return false;
@@ -235,10 +236,10 @@ export default function AppSidebar() {
 
                                         <div className="grid flex-1 text-left text-sm leading-tight">
                                             <span className="truncate font-medium">
-                                                Gian Carlo E. Catalan
+                                                {auth.user?.name}
                                             </span>
                                             <span className="truncate text-xs text-muted-foreground">
-                                                gian@email.com
+                                                {auth.user?.email}
                                             </span>
                                         </div>
 
