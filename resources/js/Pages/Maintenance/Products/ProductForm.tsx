@@ -21,12 +21,13 @@ import {
     FieldTitle,
 } from "@/components/ui/field";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
+    Combobox,
+    ComboboxContent,
+    ComboboxEmpty,
+    ComboboxInput,
+    ComboboxItem,
+    ComboboxList,
+} from "@/components/ui/combobox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle, Plus, Trash2 } from "lucide-react";
@@ -40,6 +41,7 @@ import { format } from "date-fns";
 import type { SubmitEvent } from "react";
 import { CalendarDays } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { toast } from "sonner";
 
 type Props = {
     product: Product | null;
@@ -93,11 +95,22 @@ export default function Products({
     );
 
     const [nextTrackingId, setNextTrackingId] = useState(-1);
+    const [submittedRows, setSubmittedRows] = useState<{
+        lots: number[];
+        serials: number[];
+    }>({ lots: [], serials: [] });
+    const errors = form.errors as Record<string, string | undefined>;
 
 
     // Create/Edit Submissions
     function submit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (form.processing) return;
+
+        setSubmittedRows({
+            lots: lotDefaults.filter((lot) => lot.id < 0).map((lot) => lot.id),
+            serials: serialDefaults.filter((serial) => serial.id < 0).map((serial) => serial.id),
+        });
 
         form.transform(({category_id, unit_id, ...data}) => ({
             ...data,
@@ -130,6 +143,10 @@ export default function Products({
         form.submit(
             product ? "patch" : "post",
             product ? `/products/${product.id}` : "/products",
+            {
+                preserveScroll: true,
+                onError: () => toast.error("Product was not saved. Review the highlighted fields."),
+            },
         );
     }
 
@@ -171,6 +188,16 @@ export default function Products({
                     id="product-form"
                     onSubmit={submit}
                 >
+                    {form.hasErrors && (
+                        <div role="alert" className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+                            <p className="font-medium">Product was not saved. Please review the following:</p>
+                            <ul className="mt-2 list-disc space-y-1 pl-5">
+                                {Object.entries(form.errors).map(([field, message]) => (
+                                    <li key={field}>{message}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     <div className="grid grid-cols-1 items-start gap-6">
                         {/* LEFT COLUMN - Product Details */}
                         <div className="space-y-6">
@@ -241,30 +268,36 @@ export default function Products({
                                             Category
                                         </FieldLabel>
 
-                                        <Select
+                                        <Combobox
                                             name="category_id"
                                             items={categoryOptions}
-                                            value={form.data.category_id || null}
-                                            onValueChange={(value) =>
-                                                form.setData("category_id", value ?? "")
+                                            value={categoryOptions.find((option) => option.value === form.data.category_id) ?? null}
+                                            onValueChange={(option) =>
+                                                form.setData("category_id", option?.value ?? "")
                                             }
+                                            itemToStringValue={(option) => option.label}
+                                            disabled={form.processing}
                                             required
                                         >
-                                            <SelectTrigger
+                                            <ComboboxInput
                                                 id="category"
-                                                className="bg-white"
-                                            >
-                                                <SelectValue placeholder="Select category" />
-                                            </SelectTrigger>
+                                                placeholder="Select category"
+                                                className="w-full bg-white"
+                                                disabled={form.processing}
+                                                aria-invalid={Boolean(form.errors.category_id)}
+                                            />
 
-                                            <SelectContent>
-                                                {categoryOptions.map((option) => (
-                                                    <SelectItem key={option.value} value={option.value}>
-                                                        {option.label}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
+                                            <ComboboxContent>
+                                                <ComboboxEmpty>No categories found.</ComboboxEmpty>
+                                                <ComboboxList>
+                                                    {(option) => (
+                                                        <ComboboxItem key={option.value} value={option}>
+                                                            {option.label}
+                                                        </ComboboxItem>
+                                                    )}
+                                                </ComboboxList>
+                                            </ComboboxContent>
+                                        </Combobox>
 
                                         <FieldError>{form.errors.category_id}</FieldError>
                                     </Field>
@@ -272,30 +305,36 @@ export default function Products({
                                     <Field>
                                         <FieldLabel htmlFor="unit">Unit</FieldLabel>
 
-                                        <Select
+                                        <Combobox
                                             name="unit_id"
                                             items={unitOptions}
-                                            value={form.data.unit_id || null}
-                                            onValueChange={(value) => (
-                                                form.setData('unit_id', value ?? "")
-                                            )}
+                                            value={unitOptions.find((option) => option.value === form.data.unit_id) ?? null}
+                                            onValueChange={(option) =>
+                                                form.setData("unit_id", option?.value ?? "")
+                                            }
+                                            itemToStringValue={(option) => option.label}
+                                            disabled={form.processing}
                                             required
                                         >
-                                            <SelectTrigger
+                                            <ComboboxInput
                                                 id="unit"
-                                                className="bg-white"
-                                            >
-                                                <SelectValue placeholder="Select unit" />
-                                            </SelectTrigger>
+                                                placeholder="Select unit"
+                                                className="w-full bg-white"
+                                                disabled={form.processing}
+                                                aria-invalid={Boolean(form.errors.unit_id)}
+                                            />
 
-                                            <SelectContent>
-                                                {unitOptions.map((option) => (
-                                                    <SelectItem key={option.value} value={option.value}>
-                                                        {option.label}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
+                                            <ComboboxContent>
+                                                <ComboboxEmpty>No units found.</ComboboxEmpty>
+                                                <ComboboxList>
+                                                    {(option) => (
+                                                        <ComboboxItem key={option.value} value={option}>
+                                                            {option.label}
+                                                        </ComboboxItem>
+                                                    )}
+                                                </ComboboxList>
+                                            </ComboboxContent>
+                                        </Combobox>
 
                                         <FieldError>{form.errors.unit_id}</FieldError>
                                     </Field>
@@ -369,11 +408,13 @@ export default function Products({
                                                         ? "An expiration date is required for every new lot."
                                                         : "Expiration dates are optional for new lots."}
                                                 </FieldDescription>
+                                                <FieldError>{form.errors.requires_expiry}</FieldError>
                                             </FieldContent>
 
                                             <Switch
                                                 id="requires-expiry"
                                                 checked={form.data.requires_expiry}
+                                                aria-describedby="lot-expiry-description"
                                                 onCheckedChange={(checked) =>
                                                     form.setData("requires_expiry", checked)
                                                 }
@@ -399,6 +440,7 @@ export default function Products({
                                                     type="button"
                                                     size="sm"
                                                     variant="outline"
+                                                    disabled={form.processing}
                                                     onClick={() => {
                                                         setLotDefaults((prev) => [
                                                             ...prev,
@@ -417,13 +459,17 @@ export default function Products({
                                                 </Button>
                                             </div>
 
+                                            <FieldError>{errors.lots}</FieldError>
                                             <div className="space-y-2">
-                                                {lotDefaults.map((lot, index) => (
+                                                {lotDefaults.map((lot, index) => {
+                                                    const errorIndex = submittedRows.lots.indexOf(lot.id);
+
+                                                    return (
                                                     <div
                                                         key={lot.id}
                                                         className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)_auto] items-end gap-2 rounded-md border bg-white p-2"
                                                     >
-                                                        <Field className="gap-1">
+                                                        <Field className="gap-1 self-start">
                                                             <FieldLabel
                                                                 htmlFor={`lot-${lot.id}`}
                                                                 className="text-xs"
@@ -432,13 +478,15 @@ export default function Products({
                                                             </FieldLabel>
                                                             <Input
                                                                 id={`lot-${lot.id}`}
+                                                                aria-invalid={Boolean(errors[`lots.${errorIndex}.lot_number`])}
+                                                                aria-describedby={errors[`lots.${errorIndex}.lot_number`] ? `lot-${lot.id}-error` : undefined}
                                                                 value={
                                                                     lot.lot_number
                                                                 }
                                                                 placeholder="Enter lot number"
                                                                 autoComplete="off"
                                                                 className="h-9"
-                                                                disabled={lot.id > 0}
+                                                                disabled={lot.id > 0 || form.processing}
                                                                 onChange={(e) =>
                                                                     setLotDefaults(
                                                                         (prev) =>
@@ -460,10 +508,14 @@ export default function Products({
                                                                     )
                                                                 }
                                                             />
+                                                            <FieldError id={`lot-${lot.id}-error`}>
+                                                                {errors[`lots.${errorIndex}.lot_number`]}
+                                                            </FieldError>
+                                                            <FieldError>{errors[`lots.${errorIndex}`]}</FieldError>
                                                         </Field>
 
-                                                        <Field className="gap-1">
-                                                            <FieldLabel className="text-xs">
+                                                        <Field className="gap-1 self-start">
+                                                            <FieldLabel htmlFor={`lot-expiry-${lot.id}`} className="text-xs">
                                                                 Expiration Date
                                                             </FieldLabel>
 
@@ -473,7 +525,10 @@ export default function Products({
                                                                         <Button
                                                                             type="button"
                                                                             variant="outline"
-                                                                            disabled={lot.id > 0}
+                                                                            disabled={lot.id > 0 || form.processing}
+                                                                            id={`lot-expiry-${lot.id}`}
+                                                                            aria-invalid={Boolean(errors[`lots.${errorIndex}.expiration_date`])}
+                                                                            aria-describedby={errors[`lots.${errorIndex}.expiration_date`] ? `lot-expiry-${lot.id}-error` : undefined}
                                                                             className="h-9 w-full justify-between bg-white px-3 font-normal"
                                                                         >
                                                                             {lot.expiration_date
@@ -534,6 +589,9 @@ export default function Products({
                                                                     />
                                                                 </PopoverContent>
                                                             </Popover>
+                                                            <FieldError id={`lot-expiry-${lot.id}-error`}>
+                                                                {errors[`lots.${errorIndex}.expiration_date`]}
+                                                            </FieldError>
                                                         </Field>
 
                                                         <Button
@@ -541,7 +599,7 @@ export default function Products({
                                                             variant="ghost"
                                                             size="icon"
                                                             className="size-9 text-muted-foreground hover:text-destructive"
-                                                            disabled={lot.id > 0}
+                                                            disabled={lot.id > 0 || form.processing}
                                                             onClick={() =>
                                                                 setLotDefaults(
                                                                     (prev) =>
@@ -559,7 +617,8 @@ export default function Products({
                                                             <Trash2 className="size-4" />
                                                         </Button>
                                                     </div>
-                                                ))}
+                                                    );
+                                                })}
                                             </div>
                                         </div>
                                     )}
@@ -581,6 +640,7 @@ export default function Products({
                                                     type="button"
                                                     size="sm"
                                                     variant="outline"
+                                                    disabled={form.processing}
                                                     onClick={() => {
                                                         setSerialDefaults(
                                                             (prev) => [
@@ -602,8 +662,12 @@ export default function Products({
                                                 </Button>
                                             </div>
 
+                                            <FieldError>{errors.serials}</FieldError>
                                             <div className="space-y-2">
-                                                {serialDefaults.map((serial) => (
+                                                {serialDefaults.map((serial) => {
+                                                    const errorIndex = submittedRows.serials.indexOf(serial.id);
+
+                                                    return (
                                                     <div
                                                         key={serial.id}
                                                         className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 rounded-md border bg-white p-2"
@@ -617,13 +681,15 @@ export default function Products({
                                                             </FieldLabel>
                                                             <Input
                                                                 id={`serial-${serial.id}`}
+                                                                aria-invalid={Boolean(errors[`serials.${errorIndex}.serial_number`])}
+                                                                aria-describedby={errors[`serials.${errorIndex}.serial_number`] ? `serial-${serial.id}-error` : undefined}
                                                                 value={
                                                                     serial.serial_number
                                                                 }
                                                                 placeholder="Enter serial number"
                                                                 autoComplete="off"
                                                                 className="h-9"
-                                                                disabled={serial.id > 0}
+                                                                disabled={serial.id > 0 || form.processing}
                                                                 onChange={(e) =>
                                                                     setSerialDefaults(
                                                                         (prev) =>
@@ -645,6 +711,10 @@ export default function Products({
                                                                     )
                                                                 }
                                                             />
+                                                            <FieldError id={`serial-${serial.id}-error`}>
+                                                                {errors[`serials.${errorIndex}.serial_number`]}
+                                                            </FieldError>
+                                                            <FieldError>{errors[`serials.${errorIndex}`]}</FieldError>
                                                         </Field>
 
                                                         <Button
@@ -652,7 +722,7 @@ export default function Products({
                                                             variant="ghost"
                                                             size="icon"
                                                             className="size-9 text-muted-foreground hover:text-destructive"
-                                                            disabled={serial.id > 0}
+                                                            disabled={serial.id > 0 || form.processing}
                                                             onClick={() =>
                                                                 setSerialDefaults(
                                                                     (prev) =>
@@ -669,7 +739,8 @@ export default function Products({
                                                             <Trash2 className="size-4" />
                                                         </Button>
                                                     </div>
-                                                ))}
+                                                    );
+                                                })}
                                             </div>
                                         </div>
                                     )}

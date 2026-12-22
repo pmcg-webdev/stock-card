@@ -95,6 +95,30 @@ class StoreProductRequest extends FormRequest
         ];
     }
 
+    public function attributes(): array
+    {
+        return [
+            'code' => 'product code',
+            'description' => 'product description',
+            'category_id' => 'category',
+            'unit_id' => 'unit of measurement',
+            'tracking_type_id' => 'tracking type',
+            'requires_expiry' => 'expiration requirement',
+
+            // Lots
+            'lots' => 'lot entries',
+            'lots.*' => 'lot entry',
+            'lots.*.lot_number' => 'lot number',
+            'lots.*.expiration_date' => 'expiration date',
+
+            // Serials
+            'serials' => 'serial entries',
+            'serials.*' => 'serial entry',
+            'serials.*.serial_number' => 'serial number',
+            'serials.*.lot_id' => 'associated lot',
+        ];
+    }
+
     /*
     -------------------------------------------------------------
     Helpers
