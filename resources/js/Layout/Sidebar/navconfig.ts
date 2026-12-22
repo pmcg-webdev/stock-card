@@ -38,7 +38,7 @@ export const workspaceNavigation: NavGroup[] = [
         items: [
             {
                 title: "Incoming",
-                href: "#",
+                href: "/incoming",
             },
             {
                 title: "Outcoming",

@@ -64,6 +64,10 @@ Route::middleware('auth')->group(function (): void {
 
     // Inventory tracking methods
     Route::middleware('role:ENCODER')->group(function (): void {
+        // Transactions
+        Route::inertia('/incoming', 'Transaction/Incoming')->name('incoming');
+        Route::get('/incoming/products', [ProductController::class, 'search'])->name('incoming.products');
+
         Route::prefix('products/{product}')->name('products.')->group(function (): void {
             Route::get('/lots', [LotController::class, 'index'])->withTrashed()->name('lots.index');
             Route::get('/serials', [SerialController::class, 'index'])->withTrashed()->name('serials.index');

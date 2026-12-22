@@ -339,6 +339,35 @@ class ProductController
     Helper Methods
     ----------------------------------------------
     */
+    public function search(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = trim($data['q'] ?? '');
+
+        if (mb_strlen($search) < 2) {
+            return response()->json(['data' => []]);
+        }
+
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
+        $products = Product::query()
+            ->select(['id', 'code', 'description', 'unit_id', 'tracking_type_id', 'requires_expiry'])
+            ->with(['unit:id,name', 'trackingType:id,code,name'])
+            ->whereRaw("(code LIKE ? ESCAPE '!' OR description LIKE ? ESCAPE '!')", [
+                "%{$escaped}%", "%{$escaped}%",
+            ])
+            ->orderByRaw("CASE WHEN code = ? THEN 0 WHEN code LIKE ? ESCAPE '!' THEN 1 ELSE 2 END", [
+                $search, "{$escaped}%",
+            ])
+            ->orderBy('description')
+            ->orderBy('id')
+            ->limit(10)
+            ->get();
+
+        return response()->json(['data' => $products]);
+    }
+
     public function restore(Request $request, Product $product, AuditLogger $logger): RedirectResponse
     {
         if (!$product->trashed()) {
