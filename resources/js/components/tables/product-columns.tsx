@@ -138,11 +138,11 @@ export function createProductColumns({
                             {trackingType?.name ?? "Unavailable"}
                         </span>
 
-                        <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                            {isLot && row.original.requires_expiry
-                                ? "Expiry required"
-                                : "No expiration"}
-                        </div>
+                        {isLot && (
+                            <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                                {row.original.requires_expiry ? "Expiry required" : "No expiration"}
+                            </div>
+                        )}
                     </div>
                 );
             },

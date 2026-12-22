@@ -97,7 +97,6 @@ export type Serial = {
     product_id: number;
     lot_id: number | null;
     serial_number: string;
-    expiration_date: string | null;
 };
 
 export interface Product {

@@ -54,7 +54,7 @@ type FormData = {
     category_id: string;
     unit_id: string;
     tracking_type_id: string;
-    requires_expiry: boolean | null;
+    requires_expiry: boolean;
     operation?: string;
 };
 
@@ -76,7 +76,7 @@ export default function Products({
         category_id: product?.category?.id?.toString() ?? "",
         unit_id: product?.unit?.id?.toString() ?? "",
         tracking_type_id: product?.tracking_type?.id?.toString() ?? "1",
-        requires_expiry: product?.requires_expiry ?? null,
+        requires_expiry: product?.tracking_type?.code === "LOT" && Boolean(product.requires_expiry),
     });
 
     const trackingMode = trackingTypes.find(
@@ -101,6 +101,7 @@ export default function Products({
 
         form.transform(({category_id, unit_id, ...data}) => ({
             ...data,
+            requires_expiry: trackingMode?.code === "LOT" && data.requires_expiry,
 
             ...(!product || category_id !== String(product.category?.id)
                 ? { category_id }
@@ -320,9 +321,12 @@ export default function Products({
                                     {/* Tracking Mode */}
                                     <RadioGroup
                                         value={form.data.tracking_type_id}
-                                        onValueChange={(value) =>
-                                            form.setData("tracking_type_id", value)
-                                        }
+                                        onValueChange={(value) => {
+                                            form.setData("tracking_type_id", value);
+                                            if (trackingTypes.find((tracking) => String(tracking.id) === value)?.code !== "LOT") {
+                                                form.setData("requires_expiry", false);
+                                            }
+                                        }}
                                         className="grid grid-cols-1 gap-3 sm:grid-cols-2"
                                     >
                                         {trackingTypes.map((tracking) => (
@@ -354,23 +358,28 @@ export default function Products({
                                     </RadioGroup>
 
                                     {/* Expiration Requirement */}
-                                    {/* {trackingMode?.code === "LOT" && ( */}
-                                        <Field orientation="horizontal" className="px-3 py-2 items-center border rounded-sm">
+                                    {trackingMode?.code === "LOT" && (
+                                        <Field orientation="horizontal" className="items-center rounded-lg border bg-muted/30 p-4">
                                             <FieldContent>
                                                 <FieldLabel htmlFor="requires-expiry">
-                                                    Requires Expiration Date
+                                                    Require lot expiration dates
                                                 </FieldLabel>
+                                                <FieldDescription id="lot-expiry-description">
+                                                    {form.data.requires_expiry
+                                                        ? "An expiration date is required for every new lot."
+                                                        : "Expiration dates are optional for new lots."}
+                                                </FieldDescription>
                                             </FieldContent>
 
                                             <Switch
                                                 id="requires-expiry"
-                                                checked={form.data.requires_expiry ?? false}
+                                                checked={form.data.requires_expiry}
                                                 onCheckedChange={(checked) =>
                                                     form.setData("requires_expiry", checked)
                                                 }
                                             />
                                         </Field>
-                                    {/* )} */}
+                                    )}
 
                                     {/* LOT DEFAULTS */}
                                     {trackingMode?.code === "LOT" && (
@@ -580,7 +589,6 @@ export default function Products({
                                                                     id: nextTrackingId,
                                                                     lot_id: null,
                                                                     serial_number: "",
-                                                                    expiration_date: null,
                                                                 },
                                                             ],
                                                         );

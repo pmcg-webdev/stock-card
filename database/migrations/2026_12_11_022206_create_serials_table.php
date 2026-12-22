@@ -21,7 +21,6 @@ return new class extends Migration
             $table->foreignId('lot_id')->nullable();
 
             $table->string('serial_number', 60);
-            $table->date('expiration_date')->nullable();
             $table->unsignedBigInteger('quantity_on_hand')->default(0);
 
             $table->timestamps();
@@ -36,13 +35,13 @@ return new class extends Migration
                 'product_id', 'id',
             ], 'serials_product_id_unique');
 
-            $table->foreign([
-                'product_id', 'lot_id',
-            ], 'serials_product_lot_foreign')
-                ->references(['product_id', 'id'])
-                ->on('lots')
-                ->restrictOnDelete()
-                ->restrictOnUpdate();
+            // $table->foreign([
+            //     'product_id', 'lot_id',
+            // ], 'serials_product_lot_foreign')
+            //     ->references(['product_id', 'id'])
+            //     ->on('lots')
+            //     ->restrictOnDelete()
+            //     ->restrictOnUpdate();
         });
     }
 

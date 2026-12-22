@@ -18,7 +18,6 @@ class SerialController
             'search' => ['nullable', 'string', 'max:255'],
             'in_stock' => ['nullable', 'boolean'],
             'has_lot' => ['nullable', 'boolean'],
-            'expires_before' => ['nullable', 'date_format:Y-m-d'],
             'status' => [
                 'nullable',
                 Rule::in(['active', 'retired', 'all']),
@@ -49,10 +48,6 @@ class SerialController
             (bool) $filters['has_lot']
                 ? $query->whereNotNull('lot_id')
                 : $query->whereNull('lot_id');
-        }
-
-        if (isset($filters['expires_before'])) {
-            $query->where('expiration_date', '<=', $filters['expires_before']);
         }
 
         return response()->json(

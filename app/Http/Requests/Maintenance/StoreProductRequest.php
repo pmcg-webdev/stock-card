@@ -64,9 +64,8 @@ class StoreProductRequest extends FormRequest
             'lots.*.expiration_date' => ['nullable', 'date_format:Y-m-d'],
 
             'serials' => ['sometimes', 'array', 'list', 'max:100'],
-            'serials.*' => ['required', 'array:serial_number,expiration_date,lot_id'],
+            'serials.*' => ['required', 'array:serial_number,lot_id'],
             'serials.*.serial_number' => ['required', 'string', 'max:60', 'distinct:ignore_case'],
-            'serials.*.expiration_date' => ['nullable', 'date_format:Y-m-d'],
             'serials.*.lot_id' => ['nullable', 'integer'],
         ];
     }
@@ -103,6 +102,13 @@ class StoreProductRequest extends FormRequest
     */
     protected function prepareForValidation(): void
     {
+        $trackingId = $this->input('tracking_type_id', $this->route('product')?->tracking_type_id);
+        
+        // Ensure that serial tracked product will not send any expiry
+        if (is_numeric($trackingId) && TrackingType::whereKey($trackingId)->value('code') === TrackingType::SERIAL) {
+            $this->merge(['requires_expiry' => false]);
+        }
+
         if (is_string($this->input('code'))) {
             $this->merge([
                 'code' => trim($this->input('code')),

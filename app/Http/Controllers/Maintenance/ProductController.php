@@ -239,7 +239,6 @@ class ProductController
                         'product_id',
                         'lot_id',
                         'serial_number',
-                        'expiration_date',
                     ])
                     ->orderBy('serial_number'),
             ]);
@@ -410,12 +409,6 @@ class ProductController
     private function addSerials(Product $product, array $serials, Request $request, AuditLogger $logger): void 
     {
         foreach ($serials as $index => $data) {
-            if ($product->requires_expiry && empty($data['expiration_date'])) {
-                throw ValidationException::withMessages([
-                    "serials.{$index}.expiration_date" => 'Expiration date is required.',
-                ]);
-            }
-
             if ($product->serials()->withTrashed()
                 ->where('serial_number', $data['serial_number'])
                 ->exists()
@@ -427,7 +420,6 @@ class ProductController
 
             $serial = $product->serials()->create([
                 'serial_number' => $data['serial_number'],
-                'expiration_date' => $data['expiration_date'] ?? null,
                 'lot_id' => null,
             ]);
 
