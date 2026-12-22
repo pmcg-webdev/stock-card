@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import type { Product } from "@/types";
+import type { Product, ProductSort } from "@/types";
 import { createColumnHelper } from "@tanstack/react-table";
 import type { DataTableFeatures } from "./data-table-features";
 import {
@@ -9,21 +9,23 @@ import {
     DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import {
-    Archive,
+    ArrowDown,
+    ArrowUp,
+    ArrowUpDown,
     Barcode,
-    CalendarDays,
     Ellipsis,
     Hash,
-    Layers3,
-    Package,
     Pencil,
     Power,
     PowerOff,
 } from "lucide-react";
-import { Badge } from "../ui/badge";import { router } from "@inertiajs/react";
+import { router } from "@inertiajs/react";
+
 
 export type ProductColumnOptions = {
     detailsQuery: string;
+    sort: ProductSort;
+    onSort: (sort: ProductSort) => void;
     onAction: (product: Product, type: "archive" | "restore") => void;
 };
 
@@ -31,12 +33,29 @@ const columnHelper = createColumnHelper<DataTableFeatures, Product>();
 
 export function createProductColumns({
     detailsQuery,
+    sort,
+    onSort,
     onAction,
 }: ProductColumnOptions) {
     return columnHelper.columns([
         // PRODUCT IDENTITY
         columnHelper.accessor("description", {
-            header: "Product",
+            header: () => (
+                <button
+                    type="button"
+                    className="inline-flex cursor-pointer items-center gap-2"
+                    onClick={() => onSort(sort === "name_asc" ? "name_desc" : "name_asc")}
+                >
+                    Product
+                    {sort === "name_asc" ? (
+                        <ArrowUp className="size-3.5" aria-hidden="true" />
+                    ) : sort === "name_desc" ? (
+                        <ArrowDown className="size-3.5" aria-hidden="true" />
+                    ) : (
+                        <ArrowUpDown className="size-3.5" aria-hidden="true" />
+                    )}
+                </button>
+            ),
             cell: ({ row }) => (
                 <div className="min-w-0 space-y-1">
                     <p className="max-w-90 truncate font-medium leading-snug text-foreground">
@@ -179,6 +198,40 @@ export function createProductColumns({
                         {isInactive ? "Inactive" : "Active"}
                     </span>
                 );
+            },
+        }),
+
+        // DATE CREATED
+        columnHelper.accessor("created_at", {
+            header: () => (
+                <button
+                    type="button"
+                    className="inline-flex cursor-pointer items-center gap-2"
+                    onClick={() => onSort(sort === "newest" ? "oldest" : "newest")}
+                >
+                    Date Created
+                    {sort === "newest" ? (
+                        <ArrowDown className="size-3.5" aria-hidden="true" />
+                    ) : sort === "oldest" ? (
+                        <ArrowUp className="size-3.5" aria-hidden="true" />
+                    ) : (
+                        <ArrowUpDown className="size-3.5" aria-hidden="true" />
+                    )}
+                </button>
+            ),
+            cell: ({ getValue }) => {
+                const createdAt = getValue();
+
+                return createdAt ? (
+                    <time dateTime={createdAt} className="whitespace-nowrap text-sm text-muted-foreground">
+                        {new Intl.DateTimeFormat("en-PH", {
+                            year: "numeric",
+                            month: "short",
+                            day: "2-digit",
+                            timeZone: "Asia/Manila",
+                        }).format(new Date(createdAt))}
+                    </time>
+                ) : "—";
             },
         }),
 

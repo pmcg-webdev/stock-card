@@ -13,7 +13,7 @@ import type {
 import { Head, router, useForm, usePage } from "@inertiajs/react";
 import { Plus } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import ProductToolbar, { type ProductFiltersData, type ProductFilterParams } from "./ProductToolbar";
+import ProductToolbar, { type ProductFiltersData } from "./ProductToolbar";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type Props = {
@@ -21,7 +21,7 @@ type Props = {
     categories: Category[];
     units: Unit[];
     trackingTypes: TrackingType[];
-    filters: ProductFilterParams;
+    filters: ProductFiltersData;
 };
 
 type ProductAction = { product: Product; type: "archive" | "restore" };
@@ -35,24 +35,12 @@ const emptyFilters: ProductFiltersData = {
     search: "",
     category_id: "",
     unit_id: "",
-    tracking_type_id: [],
+    tracking_type_id: "",
     requires_expiry: "",
     status: "all",
+    sort: "name_asc",
 };
 
-function toFilterValues(
-    filters: ProductFilterParams,
-    current?: ProductFiltersData,
-): ProductFiltersData {
-    return {
-        ...filters,
-        tracking_type_id: filters.tracking_type_id
-            ? [filters.tracking_type_id]
-            : current?.tracking_type_id.length === 2
-                ? current.tracking_type_id
-                : [],
-    };
-}
 
 export default function Products({
     products,
@@ -100,9 +88,8 @@ export default function Products({
         );
     }
 
-
     // Filters state
-    const [values, setValues] = useState(() => toFilterValues(filters));
+    const [values, setValues] = useState(filters);
     const [filtering, setFiltering] = useState(false);
     const pendingFilter = useRef<FilterRequest | null>(null);
 
@@ -119,7 +106,7 @@ export default function Products({
 
     useEffect(() => {
         if (!filtering) {
-            setValues((current) => toFilterValues(filters, current));
+            setValues(filters);
         }
     }, [filters, filtering]);
 
@@ -156,9 +143,6 @@ export default function Products({
                 Object.entries({
                     ...next,
                     search: next.search.trim(),
-                    tracking_type_id: next.tracking_type_id.length === 1
-                        ? next.tracking_type_id[0]
-                        : "",
                 }).filter(([key, value]) =>
                     value !== "" && !(key === "status" && value === "all"),
                 ),
@@ -225,6 +209,8 @@ export default function Products({
                 {/* Table */}
                 <ProductTable
                     data={products}
+                    sort={values.sort}
+                    onSort={(sort) => applyFilters({ ...values, sort })}
                     detailsQuery={detailsQuery}
                     processing={filtering || operation.processing}
                     onAction={openAction}

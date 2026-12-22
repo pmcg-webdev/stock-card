@@ -32,6 +32,7 @@ class ProductController
             'unit_id' => ['nullable', 'integer', 'min:1'],
             'tracking_type_id' => ['nullable', 'integer', 'min:1'],
             'requires_expiry' => ['nullable', 'boolean'],
+            'sort' => ['nullable', Rule::in(['name_asc', 'name_desc', 'newest', 'oldest'])],
             'status' => [
                 'nullable', 
                 Rule::in(['active', 'archived', 'all']
@@ -39,7 +40,14 @@ class ProductController
         ]);
         $search = trim($filters['search'] ?? '');
         $status = $filters['status'] ?? 'all';
-        
+        $sort = $filters['sort'] ?? 'name_asc';
+        [$sortColumn, $sortDirection] = match ($sort) {
+            'name_desc' => ['description', 'desc'],
+            'newest'    => ['created_at', 'desc'],
+            'oldest'    => ['created_at', 'asc'],
+            default     => ['description', 'asc'],
+        };
+
 
         // Products Data
         $products = Product::query()
@@ -76,17 +84,17 @@ class ProductController
                     $query->where('tracking_type_id', $trackingTypeId)
             )
             ->when(
-                $filters['tracking_type_id'] ?? null,
-                fn ($query, $trackingTypeIds) =>
-                    $query->where('tracking_type_id', $trackingTypeIds)
+                $filters['unit_id'] ?? null,
+                fn ($query, $unitId) =>
+                    $query->where('unit_id', $unitId)
             )
             ->when(
                 isset($filters['requires_expiry']),
                 fn ($query) =>
                     $query->where('requires_expiry', $filters['requires_expiry'])
             )
-            ->orderBy('description')
-            ->orderBy('id')
+            ->orderBy($sortColumn, $sortDirection)
+            ->orderBy('id', $sortDirection)
             ->paginate(10)
             ->withQueryString();
 
@@ -113,6 +121,7 @@ class ProductController
                     ? (string) (int) $filters['requires_expiry']
                     : '',
                 'status' => $status,
+                'sort' => $sort,
             ],
             'categories' => $categories,
             'units' => $units,

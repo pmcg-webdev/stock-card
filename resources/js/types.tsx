@@ -99,6 +99,8 @@ export type Serial = {
     serial_number: string;
 };
 
+
+export type ProductSort = "name_asc" | "name_desc" | "newest" | "oldest";
 export interface Product {
     id: number;
     code: string;
@@ -107,6 +109,7 @@ export interface Product {
     unit: Unit | null;
     tracking_type: TrackingType | null;
     requires_expiry: boolean;
+    created_at?: string | null;
     deleted_at: string | null;
     lots?: Lot[];
     serials?: Serial[];

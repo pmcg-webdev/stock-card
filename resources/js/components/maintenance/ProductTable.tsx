@@ -18,6 +18,8 @@ type Props = ProductColumnOptions & {
 
 export default function ProductTable({
     data,
+    sort,
+    onSort,
     detailsQuery,
     onAction,
     processing = false,
@@ -25,9 +27,11 @@ export default function ProductTable({
     const columns = useMemo(
         () => createProductColumns({
             detailsQuery,
+            sort,
+            onSort,
             onAction,
         }),
-        [detailsQuery, onAction],
+        [detailsQuery, sort, onSort, onAction],
     );
 
     const table = useTable({
