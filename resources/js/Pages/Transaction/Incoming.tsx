@@ -1,11 +1,11 @@
 import Master from "@/Layout/Master";
-import type { Product } from "@/types";
-import { Head, Link } from "@inertiajs/react";
+import { Head } from "@inertiajs/react";
 import { useEffect, useState, type ReactNode } from "react";
-import {
-    Barcode,
-    Hash,
-} from "lucide-react";
+import type { Product } from "@/types";
+import { Barcode, CalendarIcon, Hash } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
     Field,
     FieldDescription,
@@ -23,25 +23,26 @@ import {
     ComboboxItem,
     ComboboxList,
 } from "@/components/ui/combobox";
-import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { Badge } from "@/components/ui/badge";
 
-type ProductOption = Pick<
-    Product,
-    "id" | "code" | "description" | "tracking_type" | "requires_expiry"
-> & {
+const emptyOptions: { value: string; label: string }[] = [];
+
+type ProductOption = Pick<Product, "id" | "code" | "description" | "tracking_type" | "requires_expiry"> & {
     unit: { id: number; name: string } | null;
 };
 
 export default function Incoming() {
-    // Product Search Logic
     const [query, setQuery] = useState("");
-    const [products, setProducts] = useState<ProductOption[]>([]);
+    const [productOptions, setProductOptions] = useState<ProductOption[]>([]);
     const [selectedProduct, setSelectedProduct] = useState<ProductOption | null>(null);
     const [searching, setSearching] = useState(false);
     const [searchError, setSearchError] = useState("");
 
     const getProductLabel = (product: ProductOption) =>
-        `${product.description} (${product.unit?.name ?? "NaN"})`;
+        `${product.description} (${product.unit?.name ?? "Unit unavailable"})`;
 
     useEffect(() => {
         const search = query.trim();
@@ -50,21 +51,18 @@ export default function Incoming() {
         const controller = new AbortController();
         const timer = setTimeout(async () => {
             try {
-                const response = await fetch(
-                    `/incoming/products?q=${encodeURIComponent(search)}`,
-                    {
-                        headers: { Accept: "application/json" },
-                        signal: controller.signal,
-                    },
-                );
+                const response = await fetch(`/incoming/products?q=${encodeURIComponent(search)}`, {
+                    headers: { Accept: "application/json" },
+                    signal: controller.signal,
+                });
 
                 if (!response.ok) throw new Error("Product search failed.");
 
                 const payload: { data: ProductOption[] } = await response.json();
-                if (!controller.signal.aborted) setProducts(payload.data);
+                if (!controller.signal.aborted) setProductOptions(payload.data);
             } catch {
                 if (!controller.signal.aborted) {
-                    setProducts([]);
+                    setProductOptions([]);
                     setSearchError("Unable to search products. Change your search to try again.");
                 }
             } finally {
@@ -77,6 +75,10 @@ export default function Incoming() {
             controller.abort();
         };
     }, [query, selectedProduct]);
+
+    // temporary date states for frontend design
+    const [expirationDate, setExpirationDate] = useState<Date>()
+    const [calendarOpen, setCalendarOpen] = useState(false)
 
     return (
         <>
@@ -95,17 +97,13 @@ export default function Incoming() {
                 </header>
 
                 {/* Form Layout */}
-                <form
-                    id="incoming-form"
-                    onSubmit={(event) => event.preventDefault()}
-                >
-                    <div className="grid grid-cols-1 items-start gap-6 space-y-6">
+                <form id="incoming-form" onSubmit={(event) => event.preventDefault()}>
+                    <div className="space-y-6">
                         {/* Product Information */}
                         <FieldSet className="rounded-lg border bg-muted/40 p-4">
                             <FieldTitle>Product Identity</FieldTitle>
                             <FieldDescription className="-mt-3!">
-                                Search existing products by description or code,
-                                then select a match.
+                                Search existing products by description or code, then select a match.
                             </FieldDescription>
 
                             <FieldGroup>
@@ -113,26 +111,22 @@ export default function Incoming() {
                                     <FieldLabel htmlFor="incoming-product">
                                         Product Code / Product Name
                                     </FieldLabel>
-
                                     <Combobox
                                         name="product_id"
-                                        items={products}
+                                        items={productOptions}
                                         value={selectedProduct}
                                         inputValue={query}
                                         filter={null}
-                                        itemToStringLabel={getProductLabel}
-                                        itemToStringValue={(product) => String(product.id)}
-                                        isItemEqualToValue={(item, value) => item.id === value.id}
                                         onInputValueChange={(value, details) => {
                                             if (
-                                                details.reason !== "input-change" &&
-                                                details.reason !== "input-clear" &&
-                                                details.reason !== "clear-press"
+                                                details.reason !== "input-change"
+                                                && details.reason !== "input-clear"
+                                                && details.reason !== "clear-press"
                                             ) return;
 
                                             setQuery(value);
                                             setSelectedProduct(null);
-                                            setProducts([]);
+                                            setProductOptions([]);
                                             setSearchError("");
                                             setSearching(value.trim().length >= 2);
                                         }}
@@ -140,23 +134,24 @@ export default function Incoming() {
                                             setSelectedProduct(product);
                                             if (!product) return;
 
-                                            setQuery(
-                                                `${product.description} (${product.unit?.name ?? "NaN"})`,
-                                            );
-                                            
-                                            setProducts([product]);
+                                            setQuery(getProductLabel(product));
+                                            setProductOptions([product]);
                                             setSearching(false);
                                             setSearchError("");
                                         }}
+                                        itemToStringLabel={getProductLabel}
+                                        itemToStringValue={(product) => String(product.id)}
+                                        isItemEqualToValue={(item, value) => item.id === value.id}
                                     >
                                         <ComboboxInput
                                             id="incoming-product"
                                             placeholder="Enter product code or product name..."
                                             className="w-full bg-background"
                                             maxLength={255}
+                                            showClear
                                             aria-busy={searching}
                                             aria-invalid={Boolean(searchError)}
-                                            showClear
+                                            aria-describedby="incoming-product-help incoming-product-error"
                                         />
                                         <ComboboxContent>
                                             <ComboboxEmpty>
@@ -170,18 +165,13 @@ export default function Incoming() {
                                             </ComboboxEmpty>
                                             <ComboboxList>
                                                 {(product) => (
-                                                    <ComboboxItem
-                                                        key={product.id}
-                                                        value={product}
-                                                    >
+                                                    <ComboboxItem key={product.id} value={product}>
                                                         <div className="min-w-0 space-y-1">
                                                             <p className="font-medium">
-                                                            {`${product.description} (${product.unit?.name ?? "NaN"})`}
+                                                                {getProductLabel(product)}
                                                             </p>
                                                             <p className="text-xs text-muted-foreground">
-                                                                {product.code}
-                                                                {" • "}
-                                                                {product.tracking_type?.name ?? "Unknown Track"}
+                                                                {product.code} - {product.tracking_type?.name ?? "Unknown Track"}
                                                             </p>
                                                         </div>
                                                     </ComboboxItem>
@@ -189,30 +179,23 @@ export default function Incoming() {
                                             </ComboboxList>
                                         </ComboboxContent>
                                     </Combobox>
-
-                                    <FieldDescription
-                                        id="incoming-product-help"
-                                        role="status"
-                                        aria-live="polite"
-                                    >
+                                    {/* <FieldDescription id="incoming-product-help" role="status" aria-live="polite">
                                         {selectedProduct
                                             ? "Product selected. Clear the field or type to choose another product."
                                             : searching
                                                 ? "Searching products..."
-                                                : products.length === 10
+                                                : productOptions.length === 10
                                                     ? "Showing up to 10 matches. Refine your search if needed."
                                                     : "Type at least 2 characters. Choose a product from the results."}
-                                    </FieldDescription>
-                                    <FieldError id="incoming-product-error">
-                                        {searchError}
-                                    </FieldError>
+                                    </FieldDescription> */}
+                                    <FieldError id="incoming-product-error">{searchError}</FieldError>
                                 </Field>
-                                
-                                {/* Selected Product Section */}
+
+                                {/* Selected Product Feedback */}
                                 {selectedProduct && (
                                     <div className="space-y-2 rounded-md border bg-background p-3">
                                         {/* Product Identity */}
-                                        <div className="flex items-start justify-between gap-4">
+                                        <div className="flex justify-between gap-4">
                                             <div className="flex items-center gap-3">
                                                 {/* Product Icon */}
                                                 <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-800 text-white">
@@ -220,46 +203,245 @@ export default function Incoming() {
                                                         ? <Hash className="size-5" />
                                                         : <Barcode className="size-5" />}
                                                 </div>
-
                                                 {/* Product Identity */}
                                                 <div className="min-w-0">
-                                                    <p className="truncate font-medium text-sm">
-                                                        {selectedProduct.description} ({selectedProduct.unit?.name ?? "—"})
+                                                    <p className="truncate text-sm font-medium">
+                                                        {getProductLabel(selectedProduct)}
+                                                        {" - "}
+                                                        <span className="text-sm text-muted-foreground">
+                                                            {selectedProduct.tracking_type?.name ?? "Unknown Track"}
+                                                        </span>
                                                     </p>
                                                     <p className="truncate text-sm text-muted-foreground">
                                                         {selectedProduct.code}
                                                     </p>
                                                 </div>
                                             </div>
-                                            <div className="text-muted-foreground text-sm">
-                                                {selectedProduct.tracking_type?.name ?? "Unknown Track"}
+                                            <div className="self-end">
+                                                <p className="font-semibold text-lg">
+                                                    {/* temporary value */}
+                                                    103,091 {selectedProduct.unit?.name ?? "Unit unavailable"}
+                                                </p>
                                             </div>
                                         </div>
-
-                                        {/* Product Details */}
                                     </div>
                                 )}
+                            </FieldGroup>
+                        </FieldSet>
+                        
+                        {/* Lot Field */}
+                        <FieldSet className="rounded-lg border bg-muted/40 p-4">
+                            <FieldTitle>Lot Information</FieldTitle>
+                            <FieldDescription className="-mt-3!">
+                                Select an existing lot or create a new one to complete transaction.
+                            </FieldDescription>
+
+                            <FieldGroup className="grid gap-4 sm:grid-cols-2">
+                                <Field className="sm:col-span-2">
+                                    <FieldLabel htmlFor="incoming-lot">Lot Number</FieldLabel>
+                                    <Combobox name="lot_id" items={emptyOptions}>
+                                        <ComboboxInput
+                                            id="incoming-lot"
+                                            placeholder="Search lot number..."
+                                            className="w-full bg-background"
+                                        />
+                                        <ComboboxContent>
+                                            <ComboboxEmpty>No lots available.</ComboboxEmpty>
+                                            <ComboboxList>
+                                                {(option) => (
+                                                    <ComboboxItem key={option.value} value={option}>
+                                                        {option.label}
+                                                    </ComboboxItem>
+                                                )}
+                                            </ComboboxList>
+                                        </ComboboxContent>
+                                    </Combobox>
+                                </Field>
+                                {/* <Field>
+                                    <FieldLabel htmlFor="incoming-lot-stock">Total Items per Lot</FieldLabel>
+                                    <Input
+                                        id="incoming-lot-stock"
+                                        placeholder="Selected lot's current stock"
+                                        readOnly
+                                        className="bg-muted"
+                                    />
+                                </Field> */}
+                                <Field>
+                                    <FieldLabel htmlFor="incoming-expiry">
+                                        Lot Expiration Date
+                                    </FieldLabel>
+                                    <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                                        <PopoverTrigger render={
+                                            <Button
+                                                id="incoming-expiry"
+                                                type="button"
+                                                variant="outline"
+                                                className={`w-full justify-start text-left font-normal ${
+                                                    !expirationDate ? "text-muted-foreground" : ""
+                                                }`}
+                                            >
+                                                <CalendarIcon className="mr-2 h-4 w-4" />
+
+                                                {expirationDate
+                                                    ? format(expirationDate, "PPP")
+                                                    : "Select expiration date"}
+                                            </Button>
+                                        }/>
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                            <Calendar
+                                                mode="single"
+                                                selected={expirationDate}
+                                                captionLayout="dropdown"
+                                                startMonth={new Date(new Date().getFullYear() - 1, 0)}
+                                                endMonth={new Date(new Date().getFullYear() + 20, 11)}
+                                                onSelect={(date) => {
+                                                    setExpirationDate(date)
+                                                    setCalendarOpen(false)
+                                                }}
+                                            />
+                                        </PopoverContent>
+                                    </Popover>
+
+                                    <input
+                                        type="hidden"
+                                        name="expiration_date"
+                                        value={
+                                            expirationDate
+                                                ? format(expirationDate, "yyyy-MM-dd")
+                                                : ""
+                                        }
+                                    />
+                                </Field>
+                                <Field>
+                                    <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
+                                    <Input
+                                        id="incoming-quantity"
+                                        name="quantity"
+                                        type="number"
+                                        min={1}
+                                        step={1}
+                                        placeholder="Enter received quantity"
+                                    />
+                                </Field>
+                            </FieldGroup>
+                        </FieldSet>
+                        
+                        {/* Serial Field */}
+                        <FieldSet className="rounded-lg border bg-muted/40 p-4">
+                            <FieldTitle>Serial Information</FieldTitle>
+                            <FieldDescription className="-mt-3!">
+                                Select existing serial or create a new one to complete transaction.
+                            </FieldDescription>
+
+                            <FieldGroup className="grid gap-4 sm:grid-cols-5">
+                                <Field className="col-span-3">
+                                    <FieldLabel htmlFor="incoming-serial">Serial Number</FieldLabel>
+                                    <Combobox name="serial_id" items={emptyOptions}>
+                                        <ComboboxInput
+                                            id="incoming-serial"
+                                            placeholder="Search serial number..."
+                                            className="w-full bg-background"
+                                        />
+                                        <ComboboxContent>
+                                            <ComboboxEmpty>No serials available.</ComboboxEmpty>
+                                            <ComboboxList>
+                                                {(option) => (
+                                                    <ComboboxItem key={option.value} value={option}>
+                                                        {option.label}
+                                                    </ComboboxItem>
+                                                )}
+                                            </ComboboxList>
+                                        </ComboboxContent>
+                                    </Combobox>
+                                </Field>
+                                <Field className="col-span-2">
+                                    <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
+                                    <Input
+                                        id="incoming-quantity"
+                                        name="quantity"
+                                        type="number"
+                                        min={1}
+                                        step={1}
+                                        placeholder="Enter received quantity"
+                                    />
+                                </Field>
+                            </FieldGroup>
+                        </FieldSet>
+                        
+                        {/* Transaction Details */}
+                        <FieldSet className="relative rounded-lg border bg-muted/40 p-4">
+                            <Badge
+                                variant="outline"
+                                className="absolute right-4 top-4 rounded-full border-blue-300 bg-blue-300/60 px-5 py-3 font-semibold text-blue-800"
+                            >
+                                INBOUND
+                            </Badge>
+                            <FieldTitle>Transaction Details</FieldTitle>
+                            <FieldDescription className="-mt-3!">
+                                Enter the received quantity, reference, and transaction date.
+                            </FieldDescription>
+
+                            <FieldGroup className="grid gap-4 sm:grid-cols-2">
+                                {/* <Field>
+                                    <FieldLabel htmlFor="incoming-type">Type</FieldLabel>
+                                    <Input
+                                        id="incoming-type"
+                                        name="transaction_type"
+                                        value="IN"
+                                        readOnly
+                                        className="bg-muted"
+                                    />
+                                </Field> */}
+                                {/* <Field>
+                                    <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
+                                    <Input
+                                        id="incoming-quantity"
+                                        name="quantity"
+                                        type="number"
+                                        min={1}
+                                        step={1}
+                                        placeholder="Enter received quantity"
+                                    />
+                                </Field> */}
+                                <Field>
+                                    <FieldLabel htmlFor="incoming-date">Date of Transaction</FieldLabel>
+                                    <Input id="incoming-date" name="transaction_at" type="datetime-local" />
+                                </Field>
+                                <Field>
+                                    <FieldLabel htmlFor="incoming-posted-date">Date of Posting</FieldLabel>
+                                    <Input
+                                        id="incoming-posted-date"
+                                        placeholder="Assigned when posted"
+                                        readOnly
+                                        className="bg-muted"
+                                    />
+                                </Field>
+                                <Field className="sm:col-span-2">
+                                    <FieldLabel htmlFor="incoming-reference">Reference In</FieldLabel>
+                                    <Input
+                                        id="incoming-reference"
+                                        name="reference"
+                                        placeholder="Delivery receipt, invoice, or reference number"
+                                    />
+                                </Field>
+                                <Field className="sm:col-span-2">
+                                    <FieldLabel htmlFor="incoming-remarks">Remarks</FieldLabel>
+                                    <Textarea
+                                        id="incoming-remarks"
+                                        name="remarks"
+                                        placeholder="Additional information about this receipt"
+                                        className="min-h-25"
+                                        rows={3}
+                                    />
+                                </Field>
                             </FieldGroup>
                         </FieldSet>
                     </div>
                 </form>
 
                 {/* Form Actions */}
-                <div className="flex justify-end gap-2">
-                    {/* <Button
-                        variant="outline"
-                        className="h-10"
-                        nativeButton={false}
-                        render={<Link href="/products" />}
-                    >
-                        Cancel
-                    </Button> */}
-                    <Button
-                        form="incoming-form"
-                        type="submit"
-                        className="h-10"
-                        disabled
-                    >
+                <div className="flex justify-end">
+                    <Button form="incoming-form" type="submit" className="h-10" disabled>
                         Post Incoming
                     </Button>
                 </div>

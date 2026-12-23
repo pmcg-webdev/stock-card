@@ -551,8 +551,8 @@ export default function Products({
                                                                 >
                                                                     <Calendar
                                                                         mode="single"
-                                                                        startMonth={new Date(new Date().getFullYear() - 5, 0)}
-                                                                        endMonth={new Date(new Date().getFullYear() + 15, 11)}
+                                                                        startMonth={new Date(new Date().getFullYear() - 1, 0)}
+                                                                        endMonth={new Date(new Date().getFullYear() + 20, 11)}
                                                                         selected={
                                                                             lot.expiration_date
                                                                                 ? new Date(
