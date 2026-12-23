@@ -75,7 +75,7 @@ function FilterCombobox({
 }) {
     const items = [{ value: "all", label: placeholder }, ...options];
     const selectedOption =
-        items.find((option) => option.value === (value || "all")) ?? null;
+        items.find((option) => option.value === value) ?? null;
 
     return (
         <Combobox
@@ -303,7 +303,7 @@ export default function ProductToolbar({
                                         onValueChange={(status) => onChange({ ...values, status: status ?? "all" })}
                                     >
                                         <SelectTrigger id="product-status-filter" className="h-9 w-full">
-                                            <SelectValue />
+                                            <SelectValue className={values.status === "all" ? "text-muted-foreground" : undefined} />
                                         </SelectTrigger>
                                         <SelectContent alignItemWithTrigger={false} className='p-1'>
                                             {statuses.map((status) => (
