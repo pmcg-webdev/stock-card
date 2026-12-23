@@ -8,6 +8,7 @@ import { toast, Toaster } from "sonner";
 import { usePage } from "@inertiajs/react";
 import { SharedProps } from "@/types";
 import { useEffect } from "react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 type MasterProps = {
     children: React.ReactNode;
@@ -28,10 +29,10 @@ export default function Master({ children }: MasterProps) {
     return (
         <>
             <Toaster />
-            <SidebarProvider className="">
+            <SidebarProvider className="h-dvh min-h-0 overflow-hidden">
                 <AppSidebar />
-                <SidebarInset className="min-w-0">
-                    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4 rounded-t-lg">
+                <SidebarInset className="min-h-0 min-w-0 overflow-hidden">
+                    <header className="relative z-40 flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4 rounded-t-lg">
                         <SidebarTrigger />
 
                         <div className="h-5 w-px bg-border" />
@@ -41,7 +42,9 @@ export default function Master({ children }: MasterProps) {
                         </span>
                     </header>
 
-                    <main className="flex-1 p-6">{children}</main>
+                    <ScrollArea className="min-h-0 min-w-0 flex-1">
+                        <div className="p-6">{children}</div>
+                    </ScrollArea>
                 </SidebarInset>
             </SidebarProvider>
         </>
