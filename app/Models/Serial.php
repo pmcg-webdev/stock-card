@@ -29,7 +29,7 @@ class Serial extends Model
     //     return $this->belongsTo(Lot::class)->withTrashed();
     // }
 
-    public function stockBalances(): HasMany
+    public function balances(): HasMany
     {
         return $this->hasMany(StockBalance::class);
     }
