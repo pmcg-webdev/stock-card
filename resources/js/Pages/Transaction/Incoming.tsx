@@ -2,7 +2,7 @@ import Master from "@/Layout/Master";
 import { Head } from "@inertiajs/react";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Product } from "@/types";
-import { Barcode, CalendarIcon, Hash } from "lucide-react";
+import { Barcode, CalendarIcon, Hash, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +34,20 @@ type ProductOption = Pick<Product, "id" | "code" | "description" | "tracking_typ
     unit: { id: number; name: string } | null;
 };
 
+type LotEntry = {
+    id: number;
+    lot_number: string;
+    expiry_date: string;
+    quantity: string;
+};
+
+type SerialEntry = {
+    id: number;
+    serial_number: string;
+    lot_number: string;
+    quantity: string;
+};
+
 export default function Incoming() {
     const [query, setQuery] = useState("");
     const [productOptions, setProductOptions] = useState<ProductOption[]>([]);
@@ -41,6 +55,16 @@ export default function Incoming() {
     const [searching, setSearching] = useState(false);
     const [searchError, setSearchError] = useState("");
 
+    const [lots, setLots] = useState<LotEntry[]>([
+        { id: 0, lot_number: "", expiry_date: "", quantity: "" },
+    ]);
+    const [serials, setSerials] = useState<SerialEntry[]>([
+        { id: 0, serial_number: "", lot_number: "", quantity: "" },
+    ]);
+    const [nextRowId, setNextRowId] = useState(1);
+    const [openCalendarId, setOpenCalendarId] = useState<number | null>(null);
+
+    // Product Selection Logic
     const getProductLabel = (product: ProductOption) =>
         `${product.description} (${product.unit?.name ?? "Unit unavailable"})`;
 
@@ -76,9 +100,6 @@ export default function Incoming() {
         };
     }, [query, selectedProduct]);
 
-    // temporary date states for frontend design
-    const [expirationDate, setExpirationDate] = useState<Date>()
-    const [calendarOpen, setCalendarOpen] = useState(false)
 
     return (
         <>
@@ -127,13 +148,17 @@ export default function Incoming() {
                                             setQuery(value);
                                             setSelectedProduct(null);
                                             setProductOptions([]);
-                                            setExpirationDate(undefined);
+                                            setLots([{ id: 0, lot_number: "", expiry_date: "", quantity: "" }]);
+                                            setSerials([{ id: 0, serial_number: "", lot_number: "", quantity: "" }]);
+                                            setOpenCalendarId(null);
                                             setSearchError("");
                                             setSearching(value.trim().length >= 2);
                                         }}
                                         onValueChange={(product) => {
                                             setSelectedProduct(product);
-                                            setExpirationDate(undefined);
+                                            setLots([{ id: 0, lot_number: "", expiry_date: "", quantity: "" }]);
+                                            setSerials([{ id: 0, serial_number: "", lot_number: "", quantity: "" }]);
+                                            setOpenCalendarId(null);
                                             if (!product) return;
 
                                             setQuery(getProductLabel(product));
@@ -234,98 +259,123 @@ export default function Incoming() {
                         {/* Lot Field */}
                         {selectedProduct?.tracking_type?.code === "LOT" && (
                             <FieldSet className="rounded-lg border bg-muted/40 p-4">
-                                <FieldTitle>Lot Information</FieldTitle>
-                                <FieldDescription className="-mt-3!">
-                                    Select an existing lot or create a new one to complete transaction.
-                                </FieldDescription>
+                                <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                        <FieldTitle>Lot Information</FieldTitle>
+                                        <FieldDescription>
+                                            Select an existing lot or create a new one to complete transaction.
+                                        </FieldDescription>
+                                    </div>
 
-                                <FieldGroup className="grid gap-4 sm:grid-cols-2">
-                                    <Field className="sm:col-span-2">
-                                        <FieldLabel htmlFor="incoming-lot">Lot Number</FieldLabel>
-                                        <Combobox name="lot_id" items={emptyOptions}>
-                                            <ComboboxInput
-                                                id="incoming-lot"
-                                                placeholder="Search lot number..."
-                                                className="w-full bg-background"
-                                            />
-                                            <ComboboxContent>
-                                                <ComboboxEmpty>No lots available.</ComboboxEmpty>
-                                                <ComboboxList>
-                                                    {(option) => (
-                                                        <ComboboxItem key={option.value} value={option}>
-                                                            {option.label}
-                                                        </ComboboxItem>
-                                                    )}
-                                                </ComboboxList>
-                                            </ComboboxContent>
-                                        </Combobox>
-                                    </Field>
-                                    {/* <Field>
-                                        <FieldLabel htmlFor="incoming-lot-stock">Total Items per Lot</FieldLabel>
-                                        <Input
-                                            id="incoming-lot-stock"
-                                            placeholder="Selected lot's current stock"
-                                            readOnly
-                                            className="bg-muted"
-                                        />
-                                    </Field> */}
-                                    <Field>
-                                        <FieldLabel htmlFor="incoming-expiry">
-                                            Lot Expiration Date
-                                        </FieldLabel>
-                                        <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-                                            <PopoverTrigger render={
-                                                <Button
-                                                    id="incoming-expiry"
-                                                    type="button"
-                                                    variant="outline"
-                                                    className={`w-full justify-start text-left font-normal ${
-                                                        !expirationDate ? "text-muted-foreground" : ""
-                                                    }`}
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => {
+                                            setLots((current) => [
+                                                ...current,
+                                                { id: nextRowId, lot_number: "", expiry_date: "", quantity: "" },
+                                            ]);
+                                            setNextRowId((current) => current + 1);
+                                        }}
+                                    >
+                                        <Plus className="size-4" /> Add Lot
+                                    </Button>
+                                </div>
+
+                                <FieldGroup className="gap-3">
+                                    {lots.map((lot, index) => (
+                                        <div 
+                                            key={lot.id} 
+                                            className="grid gap-3 rounded-md border bg-background p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem_auto] sm:items-end"
+                                        >
+                                            <Field>
+                                                <FieldLabel htmlFor="incoming-lot">Lot Number</FieldLabel>
+                                                <Combobox name="lot_id" items={emptyOptions}>
+                                                    <ComboboxInput
+                                                        id="incoming-lot"
+                                                        placeholder="Search lot number..."
+                                                        className="w-full bg-background"
+                                                    />
+                                                    <ComboboxContent>
+                                                        <ComboboxEmpty>No lots available.</ComboboxEmpty>
+                                                        <ComboboxList>
+                                                            {(option) => (
+                                                                <ComboboxItem key={option.value} value={option}>
+                                                                    {option.label}
+                                                                </ComboboxItem>
+                                                            )}
+                                                        </ComboboxList>
+                                                    </ComboboxContent>
+                                                </Combobox>
+                                            </Field>
+                                            <Field>
+                                                <FieldLabel htmlFor={`incoming-expiry-${lot.id}`}>Expiration Date</FieldLabel>
+                                                <Popover
+                                                    open={openCalendarId === lot.id}
+                                                    onOpenChange={(open) => setOpenCalendarId(open ? lot.id : null)}
                                                 >
-                                                    <CalendarIcon className="mr-2 h-4 w-4" />
-
-                                                    {expirationDate
-                                                        ? format(expirationDate, "PPP")
-                                                        : "Select expiration date"}
-                                                </Button>
-                                            }/>
-                                            <PopoverContent className="w-auto p-0" align="start">
-                                                <Calendar
-                                                    mode="single"
-                                                    selected={expirationDate}
-                                                    captionLayout="dropdown"
-                                                    startMonth={new Date(new Date().getFullYear() - 1, 0)}
-                                                    endMonth={new Date(new Date().getFullYear() + 20, 11)}
-                                                    onSelect={(date) => {
-                                                        setExpirationDate(date)
-                                                        setCalendarOpen(false)
-                                                    }}
+                                                    <PopoverTrigger render={
+                                                        <Button
+                                                            id="incoming-expiry"
+                                                            type="button"
+                                                            variant="outline"
+                                                            className="w-full justify-between font-normal text-muted-foreground"
+                                                        >
+                                                            {lot.expiry_date
+                                                                ? format(new Date(`${lot.expiry_date}T00:00:00`), "MMM dd, yyyy")
+                                                                : "Select date"}
+                                                            <CalendarIcon className="size-4 text-muted-foreground" />
+                                                        </Button>
+                                                    }/>
+                                                    <PopoverContent className="w-auto p-0" align="start">
+                                                        <Calendar
+                                                            mode="single"
+                                                            selected={lot.expiry_date ? new Date(`${lot.expiry_date}T00:00:00`) : undefined}
+                                                            captionLayout="dropdown"
+                                                            startMonth={new Date(new Date().getFullYear() - 1, 0)}
+                                                            endMonth={new Date(new Date().getFullYear() + 20, 11)}
+                                                            onSelect={(date) => {
+                                                                setLots((current) => current.map((row) =>
+                                                                    row.id === lot.id
+                                                                        ? { ...row, expiry_date: date ? format(date, "yyyy-MM-dd") : "" }
+                                                                        : row
+                                                                ));
+                                                                setOpenCalendarId(null);
+                                                            }}
+                                                        />
+                                                    </PopoverContent>
+                                                </Popover>
+                                                <input type="hidden" name={`lots[${index}][expiry_date]`} value={lot.expiry_date} />
+                                            </Field>
+                                            <Field>
+                                                <FieldLabel htmlFor={`incoming-lot-quantity-${lot.id}`}>Quantity</FieldLabel>
+                                                <Input
+                                                    id={`incoming-lot-quantity-${lot.id}`}
+                                                    name={`lots[${index}][quantity]`}
+                                                    type="number"
+                                                    min={1}
+                                                    step={1}
+                                                    value={lot.quantity}
+                                                    placeholder="Qty"
+                                                    onChange={(event) => setLots((current) => current.map((row) =>
+                                                        row.id === lot.id ? { ...row, quantity: event.target.value } : row
+                                                    ))}
                                                 />
-                                            </PopoverContent>
-                                        </Popover>
-
-                                        <input
-                                            type="hidden"
-                                            name="expiration_date"
-                                            value={
-                                                expirationDate
-                                                    ? format(expirationDate, "yyyy-MM-dd")
-                                                    : ""
-                                            }
-                                        />
-                                    </Field>
-                                    <Field>
-                                        <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
-                                        <Input
-                                            id="incoming-quantity"
-                                            name="quantity"
-                                            type="number"
-                                            min={1}
-                                            step={1}
-                                            placeholder="Enter received quantity"
-                                        />
-                                    </Field>
+                                            </Field>
+                                            
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => setLots(
+                                                    (current) => current.filter((row) => row.id !== lot.id)
+                                                )}
+                                            >
+                                                <Trash2 className="size-4" />
+                                            </Button>
+                                        </div>
+                                    ))}
                                 </FieldGroup>
                             </FieldSet>
                         )}
@@ -333,43 +383,94 @@ export default function Incoming() {
                         {/* Serial Field */}
                         {selectedProduct?.tracking_type?.code === "SERIAL" && (
                             <FieldSet className="rounded-lg border bg-muted/40 p-4">
-                                <FieldTitle>Serial Information</FieldTitle>
-                                <FieldDescription className="-mt-3!">
-                                    Select existing serial or create a new one to complete transaction.
-                                </FieldDescription>
+                                <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                        <FieldTitle>Serial Information</FieldTitle>
+                                        <FieldDescription>Enter each received serial and its quantity.</FieldDescription>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => {
+                                            setSerials((current) => [
+                                                ...current,
+                                                { id: nextRowId, serial_number: "", lot_number: "", quantity: "" },
+                                            ]);
+                                            setNextRowId((current) => current + 1);
+                                        }}
+                                    >
+                                        <Plus className="size-4" /> Add Serial
+                                    </Button>
+                                </div>
 
-                                <FieldGroup className="grid gap-4 sm:grid-cols-5">
-                                    <Field className="col-span-3">
-                                        <FieldLabel htmlFor="incoming-serial">Serial Number</FieldLabel>
-                                        <Combobox name="serial_id" items={emptyOptions}>
-                                            <ComboboxInput
-                                                id="incoming-serial"
-                                                placeholder="Search serial number..."
-                                                className="w-full bg-background"
-                                            />
-                                            <ComboboxContent>
-                                                <ComboboxEmpty>No serials available.</ComboboxEmpty>
-                                                <ComboboxList>
-                                                    {(option) => (
-                                                        <ComboboxItem key={option.value} value={option}>
-                                                            {option.label}
-                                                        </ComboboxItem>
-                                                    )}
-                                                </ComboboxList>
-                                            </ComboboxContent>
-                                        </Combobox>
-                                    </Field>
-                                    <Field className="col-span-2">
-                                        <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
-                                        <Input
-                                            id="incoming-quantity"
-                                            name="quantity"
-                                            type="number"
-                                            min={1}
-                                            step={1}
-                                            placeholder="Enter received quantity"
-                                        />
-                                    </Field>
+                                <FieldGroup className="gap-3">
+                                    {serials.map((serial, index) => (
+                                        <div key={serial.id} className="grid gap-3 rounded-md border bg-background p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem_auto] sm:items-end">
+                                            <Field>
+                                                <FieldLabel htmlFor={`incoming-serial-${serial.id}`}>Serial Number</FieldLabel>
+                                                <Combobox name="serial_id" items={emptyOptions}>
+                                                    <ComboboxInput
+                                                        id={`incoming-serial-${serial.id}`}
+                                                        name={`serials[${index}][serial_number]`}
+                                                        value={serial.serial_number}
+                                                        placeholder="Search serial number..."
+                                                        className="w-full bg-background"
+                                                        onChange={(event) => setSerials((current) => current.map((row) =>
+                                                            row.id === serial.id ? { ...row, serial_number: event.target.value } : row
+                                                        ))}
+                                                    />
+                                                    <ComboboxContent>
+                                                        <ComboboxEmpty>No serials available.</ComboboxEmpty>
+                                                        <ComboboxList>
+                                                            {(option) => (
+                                                                <ComboboxItem key={option.value} value={option}>
+                                                                    {option.label}
+                                                                </ComboboxItem>
+                                                            )}
+                                                        </ComboboxList>
+                                                    </ComboboxContent>
+                                                </Combobox>
+                                            </Field>
+                                            <Field>
+                                                <FieldLabel htmlFor={`incoming-serial-lot-${serial.id}`}>Lot Number (optional)</FieldLabel>
+                                                <Input
+                                                    id={`incoming-serial-lot-${serial.id}`}
+                                                    name={`serials[${index}][lot_number]`}
+                                                    value={serial.lot_number}
+                                                    maxLength={255}
+                                                    placeholder="Enter lot number"
+                                                    onChange={(event) => setSerials((current) => current.map((row) =>
+                                                        row.id === serial.id ? { ...row, lot_number: event.target.value } : row
+                                                    ))}
+                                                />
+                                            </Field>
+                                            <Field>
+                                                <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
+                                                <Input
+                                                    id={`incoming-serial-quantity-${serial.id}`}
+                                                    name={`serials[${index}][quantity]`}
+                                                    type="number"
+                                                    min={1}
+                                                    step={1}
+                                                    value={serial.quantity}
+                                                    placeholder="Qty"
+                                                    onChange={(event) => setSerials((current) => current.map((row) =>
+                                                        row.id === serial.id ? { ...row, quantity: event.target.value } : row
+                                                    ))}
+                                                />
+                                            </Field>
+
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => setSerials((current) => current.filter((row) => row.id !== serial.id))}
+                                            >
+                                                <Trash2 className="size-4" />
+                                            </Button>
+                                        </div>
+                                    ))}
                                 </FieldGroup>
                             </FieldSet>
                         )}
@@ -385,31 +486,10 @@ export default function Incoming() {
                                 </Badge>
                                 <FieldTitle>Transaction Details</FieldTitle>
                                 <FieldDescription className="-mt-3!">
-                                    Enter the received quantity, reference, and transaction date.
+                                    Add the reference and transaction date for this receipt.
                                 </FieldDescription>
 
                                 <FieldGroup className="grid gap-4 sm:grid-cols-2">
-                                    {/* <Field>
-                                        <FieldLabel htmlFor="incoming-type">Type</FieldLabel>
-                                        <Input
-                                            id="incoming-type"
-                                            name="transaction_type"
-                                            value="IN"
-                                            readOnly
-                                            className="bg-muted"
-                                        />
-                                    </Field> */}
-                                    {/* <Field>
-                                        <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
-                                        <Input
-                                            id="incoming-quantity"
-                                            name="quantity"
-                                            type="number"
-                                            min={1}
-                                            step={1}
-                                            placeholder="Enter received quantity"
-                                        />
-                                    </Field> */}
                                     <Field>
                                         <FieldLabel htmlFor="incoming-date">Date of Transaction</FieldLabel>
                                         <Input id="incoming-date" name="transaction_at" type="datetime-local" />
@@ -444,7 +524,9 @@ export default function Incoming() {
                                 </FieldGroup>
                             </FieldSet>
                         ) : (
-                            <p>Search and select a product to continue...</p>
+                            <p className="text-muted-foreground w-full text-center">
+                                Search and select a product to continue the transaction...
+                            </p>
                         )}
                     </div>
                 </form>
