@@ -201,557 +201,503 @@ export default function Products({
                             </ul>
                         </div>
                     )}
+
                     <div className="grid grid-cols-1 items-start gap-6">
-                        {/* LEFT COLUMN - Product Details */}
-                        <div className="space-y-6">
-                            {/* Product Information */}
-                            <FieldSet className="rounded-lg border bg-muted/40 p-4">
-                                <FieldTitle>Product Information</FieldTitle>
+                        {/* Product Information */}
+                        <FieldSet className="rounded-lg border bg-muted/40 p-4">
+                            <FieldTitle>Product Information</FieldTitle>
 
-                                <FieldDescription className="-mt-3!">
-                                    Enter the basic identification details of the
-                                    product.
-                                </FieldDescription>
+                            <FieldDescription className="-mt-3!">
+                                Enter the basic identification details of the
+                                product.
+                            </FieldDescription>
 
-                                <FieldGroup>
-                                    <Field>
-                                        <FieldLabel htmlFor="code">
-                                            Product Code
-                                        </FieldLabel>
+                            <FieldGroup>
+                                <Field>
+                                    <FieldLabel htmlFor="code">
+                                        Product Code
+                                    </FieldLabel>
 
-                                        <Input
-                                            id="code"
-                                            name="code"
-                                            value={form.data.code}
-                                            onChange={(e) => form.setData("code", e.target.value)}
-                                            placeholder="Enter product code"
-                                            className="bg-white"
-                                            maxLength={60}
-                                            required
-                                            aria-invalid={Boolean(form.errors.code)}
-                                        />
+                                    <Input
+                                        id="code"
+                                        name="code"
+                                        value={form.data.code}
+                                        onChange={(e) => form.setData("code", e.target.value)}
+                                        placeholder="Enter product code"
+                                        className="bg-white"
+                                        maxLength={60}
+                                        required
+                                        aria-invalid={Boolean(form.errors.code)}
+                                    />
 
-                                        <FieldError>{form.errors.code}</FieldError>
-                                    </Field>
+                                    <FieldError>{form.errors.code}</FieldError>
+                                </Field>
 
-                                    <Field>
-                                        <FieldLabel htmlFor="description">
-                                            Product Description
-                                        </FieldLabel>
+                                <Field>
+                                    <FieldLabel htmlFor="description">
+                                        Product Description
+                                    </FieldLabel>
 
-                                        <Input
-                                            id="description"
-                                            name="description"
-                                            value={form.data.description}
-                                            onChange={(e) => form.setData("description", e.target.value)}
-                                            placeholder="Enter product description"
-                                            className="bg-white"
-                                            maxLength={180}
-                                            required
-                                            aria-invalid={Boolean(form.errors.description)}
-                                        />
+                                    <Input
+                                        id="description"
+                                        name="description"
+                                        value={form.data.description}
+                                        onChange={(e) => form.setData("description", e.target.value)}
+                                        placeholder="Enter product description"
+                                        className="bg-white"
+                                        maxLength={180}
+                                        required
+                                        aria-invalid={Boolean(form.errors.description)}
+                                    />
 
-                                        <FieldError>{form.errors.description}</FieldError>
-                                    </Field>
-                                </FieldGroup>
-                            </FieldSet>
+                                    <FieldError>{form.errors.description}</FieldError>
+                                </Field>
+                            </FieldGroup>
+                        </FieldSet>
 
-                            {/* Product Classification */}
-                            <FieldSet className="rounded-lg border bg-muted/40 p-4">
-                                <FieldTitle>Product Classification</FieldTitle>
+                        {/* Product Classification */}
+                        <FieldSet className="rounded-lg border bg-muted/40 p-4">
+                            <FieldTitle>Product Classification</FieldTitle>
 
-                                <FieldDescription className="-mt-3!">
-                                    Assign a category and unit of measurement to the
-                                    product.
-                                </FieldDescription>
+                            <FieldDescription className="-mt-3!">
+                                Assign a category and unit of measurement to the
+                                product.
+                            </FieldDescription>
 
-                                <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                    <Field>
-                                        <FieldLabel htmlFor="category">
-                                            Category
-                                        </FieldLabel>
+                            <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <Field>
+                                    <FieldLabel htmlFor="category">
+                                        Category
+                                    </FieldLabel>
 
-                                        <Combobox
-                                            name="category_id"
-                                            items={categoryOptions}
-                                            value={categoryOptions.find((option) => option.value === form.data.category_id) ?? null}
-                                            onValueChange={(option) =>
-                                                form.setData("category_id", option?.value ?? "")
-                                            }
-                                            itemToStringValue={(option) => option.label}
-                                            disabled={form.processing}
-                                            required
-                                        >
-                                            <ComboboxInput
-                                                id="category"
-                                                placeholder="Select category"
-                                                className="w-full bg-white"
-                                                disabled={form.processing}
-                                                aria-invalid={Boolean(form.errors.category_id)}
-                                            />
-
-                                            <ComboboxContent>
-                                                <ComboboxEmpty>No categories found.</ComboboxEmpty>
-                                                <ComboboxList>
-                                                    {(option) => (
-                                                        <ComboboxItem key={option.value} value={option}>
-                                                            {option.label}
-                                                        </ComboboxItem>
-                                                    )}
-                                                </ComboboxList>
-                                            </ComboboxContent>
-                                        </Combobox>
-
-                                        <FieldError>{form.errors.category_id}</FieldError>
-                                    </Field>
-
-                                    <Field>
-                                        <FieldLabel htmlFor="unit">Unit</FieldLabel>
-
-                                        <Combobox
-                                            name="unit_id"
-                                            items={unitOptions}
-                                            value={unitOptions.find((option) => option.value === form.data.unit_id) ?? null}
-                                            onValueChange={(option) =>
-                                                form.setData("unit_id", option?.value ?? "")
-                                            }
-                                            itemToStringValue={(option) => option.label}
-                                            disabled={form.processing}
-                                            required
-                                        >
-                                            <ComboboxInput
-                                                id="unit"
-                                                placeholder="Select unit"
-                                                className="w-full bg-white"
-                                                disabled={form.processing}
-                                                aria-invalid={Boolean(form.errors.unit_id)}
-                                            />
-
-                                            <ComboboxContent>
-                                                <ComboboxEmpty>No units found.</ComboboxEmpty>
-                                                <ComboboxList>
-                                                    {(option) => (
-                                                        <ComboboxItem key={option.value} value={option}>
-                                                            {option.label}
-                                                        </ComboboxItem>
-                                                    )}
-                                                </ComboboxList>
-                                            </ComboboxContent>
-                                        </Combobox>
-
-                                        <FieldError>{form.errors.unit_id}</FieldError>
-                                    </Field>
-                                </FieldGroup>
-                            </FieldSet>
-                        </div>
-
-                        {/* RIGHT COLUMN - Tracking Defaults */}
-                        <div>
-                            <FieldSet className="rounded-lg border bg-muted/40 p-4">
-                                <div className="flex items-center justify-between">
-                                    <FieldTitle>Tracking Defaults</FieldTitle>
-                                    <span className="text-xs text-muted-foreground">
-                                        Optional
-                                    </span>
-                                </div>
-
-                                <FieldDescription className="-mt-3!">
-                                    Add initial lot or serial identifiers.
-                                </FieldDescription>
-
-                                <FieldGroup className="gap-3">
-                                    {/* Tracking Mode */}
-                                    <RadioGroup
-                                        value={form.data.tracking_type_id}
-                                        onValueChange={(value) => {
-                                            form.setData("tracking_type_id", value);
-                                            if (trackingTypes.find((tracking) => String(tracking.id) === value)?.code !== "LOT") {
-                                                form.setData("requires_expiry", false);
-                                            }
-                                        }}
-                                        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                                    <Combobox
+                                        name="category_id"
+                                        items={categoryOptions}
+                                        value={categoryOptions.find((option) => option.value === form.data.category_id) ?? null}
+                                        onValueChange={(option) =>
+                                            form.setData("category_id", option?.value ?? "")
+                                        }
+                                        itemToStringValue={(option) => option.label}
+                                        disabled={form.processing}
+                                        required
                                     >
-                                        {trackingTypes.map((tracking) => (
-                                            <FieldLabel
-                                                key={tracking.id}
-                                                htmlFor={`tracking-${tracking.id}`}
-                                            >
-                                                <Field orientation="horizontal">
-                                                    <FieldContent>
-                                                        <FieldTitle>
-                                                            {tracking.name}
-                                                        </FieldTitle>
-                                                        <FieldDescription>
-                                                            {tracking.code === "LOT"
-                                                                ? "Track inventory by lot numbers."
-                                                                : "Track inventory by serial numbers."}
-                                                        </FieldDescription>
-                                                    </FieldContent>
+                                        <ComboboxInput
+                                            id="category"
+                                            placeholder="Select category"
+                                            className="w-full bg-white"
+                                            disabled={form.processing}
+                                            aria-invalid={Boolean(form.errors.category_id)}
+                                        />
 
-                                                    <RadioGroupItem
-                                                        id={`tracking-${tracking.id}`}
-                                                        value={`${tracking.id}`}
-                                                    />
-                                                </Field>
+                                        <ComboboxContent>
+                                            <ComboboxEmpty>No categories found.</ComboboxEmpty>
+                                            <ComboboxList>
+                                                {(option) => (
+                                                    <ComboboxItem key={option.value} value={option}>
+                                                        {option.label}
+                                                    </ComboboxItem>
+                                                )}
+                                            </ComboboxList>
+                                        </ComboboxContent>
+                                    </Combobox>
+
+                                    <FieldError>{form.errors.category_id}</FieldError>
+                                </Field>
+
+                                <Field>
+                                    <FieldLabel htmlFor="unit">Unit</FieldLabel>
+
+                                    <Combobox
+                                        name="unit_id"
+                                        items={unitOptions}
+                                        value={unitOptions.find((option) => option.value === form.data.unit_id) ?? null}
+                                        onValueChange={(option) =>
+                                            form.setData("unit_id", option?.value ?? "")
+                                        }
+                                        itemToStringValue={(option) => option.label}
+                                        disabled={form.processing}
+                                        required
+                                    >
+                                        <ComboboxInput
+                                            id="unit"
+                                            placeholder="Select unit"
+                                            className="w-full bg-white"
+                                            disabled={form.processing}
+                                            aria-invalid={Boolean(form.errors.unit_id)}
+                                        />
+
+                                        <ComboboxContent>
+                                            <ComboboxEmpty>No units found.</ComboboxEmpty>
+                                            <ComboboxList>
+                                                {(option) => (
+                                                    <ComboboxItem key={option.value} value={option}>
+                                                        {option.label}
+                                                    </ComboboxItem>
+                                                )}
+                                            </ComboboxList>
+                                        </ComboboxContent>
+                                    </Combobox>
+
+                                    <FieldError>{form.errors.unit_id}</FieldError>
+                                </Field>
+                            </FieldGroup>
+                        </FieldSet>
+                        
+                        {/* Product Tracking Method */}
+                        <FieldSet className="rounded-lg border bg-muted/40 p-4">
+                            <div className="flex items-center justify-between">
+                                <FieldTitle>Tracking Defaults</FieldTitle>
+                                <span className="text-xs text-muted-foreground">
+                                    Optional
+                                </span>
+                            </div>
+
+                            <FieldDescription className="-mt-3!">
+                                Add initial lot or serial identifiers.
+                            </FieldDescription>
+
+                            <FieldGroup className="gap-3">
+                                {/* Tracking Mode */}
+                                <RadioGroup
+                                    value={form.data.tracking_type_id}
+                                    onValueChange={(value) => {
+                                        form.setData("tracking_type_id", value);
+                                        if (trackingTypes.find((tracking) => String(tracking.id) === value)?.code !== "LOT") {
+                                            form.setData("requires_expiry", false);
+                                        }
+                                    }}
+                                    className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                                >
+                                    {trackingTypes.map((tracking) => (
+                                        <FieldLabel
+                                            key={tracking.id}
+                                            htmlFor={`tracking-${tracking.id}`}
+                                        >
+                                            <Field orientation="horizontal">
+                                                <FieldContent>
+                                                    <FieldTitle>
+                                                        {tracking.name}
+                                                    </FieldTitle>
+                                                    <FieldDescription>
+                                                        {tracking.code === "LOT"
+                                                            ? "Track inventory by lot numbers."
+                                                            : "Track inventory by serial numbers."}
+                                                    </FieldDescription>
+                                                </FieldContent>
+
+                                                <RadioGroupItem
+                                                    id={`tracking-${tracking.id}`}
+                                                    value={`${tracking.id}`}
+                                                />
+                                            </Field>
+                                        </FieldLabel>
+                                    ))}
+
+                                    <FieldError>{form.errors.tracking_type_id}</FieldError>
+                                </RadioGroup>
+
+                                {/* Expiration Requirement */}
+                                {trackingMode?.code === "LOT" && (
+                                    <Field orientation="horizontal" className="items-center rounded-lg border bg-muted/30 p-4">
+                                        <FieldContent>
+                                            <FieldLabel htmlFor="requires-expiry">
+                                                Require lot expiration dates
                                             </FieldLabel>
-                                        ))}
+                                            <FieldDescription id="lot-expiry-description">
+                                                {form.data.requires_expiry
+                                                    ? "An expiration date is required for every new lot."
+                                                    : "Expiration dates are optional for new lots."}
+                                            </FieldDescription>
+                                            <FieldError>{form.errors.requires_expiry}</FieldError>
+                                        </FieldContent>
 
-                                        <FieldError>{form.errors.tracking_type_id}</FieldError>
-                                    </RadioGroup>
+                                        <Switch
+                                            id="requires-expiry"
+                                            checked={form.data.requires_expiry}
+                                            aria-describedby="lot-expiry-description"
+                                            onCheckedChange={(checked) =>
+                                                form.setData("requires_expiry", checked)
+                                            }
+                                        />
+                                    </Field>
+                                )}
 
-                                    {/* Expiration Requirement */}
-                                    {trackingMode?.code === "LOT" && (
-                                        <Field orientation="horizontal" className="items-center rounded-lg border bg-muted/30 p-4">
-                                            <FieldContent>
-                                                <FieldLabel htmlFor="requires-expiry">
-                                                    Require lot expiration dates
-                                                </FieldLabel>
-                                                <FieldDescription id="lot-expiry-description">
-                                                    {form.data.requires_expiry
-                                                        ? "An expiration date is required for every new lot."
-                                                        : "Expiration dates are optional for new lots."}
-                                                </FieldDescription>
-                                                <FieldError>{form.errors.requires_expiry}</FieldError>
-                                            </FieldContent>
-
-                                            <Switch
-                                                id="requires-expiry"
-                                                checked={form.data.requires_expiry}
-                                                aria-describedby="lot-expiry-description"
-                                                onCheckedChange={(checked) =>
-                                                    form.setData("requires_expiry", checked)
-                                                }
-                                            />
-                                        </Field>
-                                    )}
-
-                                    {/* LOT DEFAULTS */}
-                                    {trackingMode?.code === "LOT" && (
-                                        <div className="space-y-2 border-t pt-3">
-                                            <div className="flex items-center justify-between">
-                                                <div>
-                                                    <p className="text-sm font-medium">
-                                                        Lot Information
-                                                    </p>
-                                                    <p className="text-xs text-muted-foreground">
-                                                        Lot number and expiration
-                                                        date.
-                                                    </p>
-                                                </div>
-
-                                                <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    variant="outline"
-                                                    disabled={form.processing}
-                                                    onClick={() => {
-                                                        setLotDefaults((prev) => [
-                                                            ...prev,
-                                                            {
-                                                                id: nextTrackingId,
-                                                                lot_number: "",
-                                                                expiry_date: null,
-                                                            },
-                                                        ]);
-
-                                                        setNextTrackingId((prev) => prev - 1);
-                                                    }}  
-                                                >
-                                                    <Plus className="size-3.5" />
-                                                    Add Lot
-                                                </Button>
+                                {/* LOT DEFAULTS */}
+                                {trackingMode?.code === "LOT" && (
+                                    <div className="space-y-2 border-t pt-3">
+                                        <div className="flex items-center justify-between">
+                                            <div>
+                                                <p className="text-sm font-medium">
+                                                    Lot Information
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    Lot number and expiration
+                                                    date.
+                                                </p>
                                             </div>
 
-                                            <FieldError>{errors.lots}</FieldError>
-                                            <div className="space-y-2">
-                                                {lotDefaults.map((lot, index) => {
-                                                    const errorIndex = submittedRows.lots.indexOf(lot.id);
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={form.processing}
+                                                onClick={() => {
+                                                    setLotDefaults((prev) => [
+                                                        ...prev,
+                                                        {
+                                                            id: nextTrackingId,
+                                                            lot_number: "",
+                                                            expiry_date: null,
+                                                        },
+                                                    ]);
+                                                    setNextTrackingId((prev) => prev - 1);
+                                                }}  
+                                            >
+                                                <Plus className="size-3.5" />
+                                                Add Lot
+                                            </Button>
+                                        </div>
 
-                                                    return (
-                                                    <div
-                                                        key={lot.id}
-                                                        className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)_auto] items-end gap-2 rounded-md border bg-white p-2"
-                                                    >
-                                                        <Field className="gap-1 self-start">
-                                                            <FieldLabel
-                                                                htmlFor={`lot-${lot.id}`}
-                                                                className="text-xs"
-                                                            >
-                                                                Lot Number
-                                                            </FieldLabel>
-                                                            <Input
-                                                                id={`lot-${lot.id}`}
-                                                                aria-invalid={Boolean(errors[`lots.${errorIndex}.lot_number`])}
-                                                                aria-describedby={errors[`lots.${errorIndex}.lot_number`] ? `lot-${lot.id}-error` : undefined}
-                                                                value={
-                                                                    lot.lot_number
-                                                                }
-                                                                placeholder="Enter lot number"
-                                                                autoComplete="off"
-                                                                className="h-9"
-                                                                disabled={lot.id > 0 || form.processing}
-                                                                onChange={(e) =>
-                                                                    setLotDefaults(
-                                                                        (prev) =>
-                                                                            prev.map(
-                                                                                (
-                                                                                    item,
-                                                                                ) =>
-                                                                                    item.id ===
-                                                                                    lot.id
-                                                                                        ? {
-                                                                                            ...item,
-                                                                                            lot_number:
-                                                                                                e
-                                                                                                    .target
-                                                                                                    .value,
-                                                                                        }
-                                                                                        : item,
-                                                                            ),
-                                                                    )
-                                                                }
-                                                            />
-                                                            <FieldError id={`lot-${lot.id}-error`}>
-                                                                {errors[`lots.${errorIndex}.lot_number`]}
-                                                            </FieldError>
-                                                            <FieldError>{errors[`lots.${errorIndex}`]}</FieldError>
-                                                        </Field>
+                                        <FieldError>{errors.lots}</FieldError>
+                                        <div className="space-y-2">
+                                            {lotDefaults.map((lot, index) => {
+                                                const errorIndex = submittedRows.lots.indexOf(lot.id);
 
-                                                        <Field className="gap-1 self-start">
-                                                            <FieldLabel htmlFor={`lot-expiry-${lot.id}`} className="text-xs">
-                                                                Expiration Date
-                                                            </FieldLabel>
-
-                                                            <Popover>
-                                                                <PopoverTrigger
-                                                                    render={
-                                                                        <Button
-                                                                            type="button"
-                                                                            variant="outline"
-                                                                            disabled={lot.id > 0 || form.processing}
-                                                                            id={`lot-expiry-${lot.id}`}
-                                                                            aria-invalid={Boolean(errors[`lots.${errorIndex}.expiry_date`])}
-                                                                            aria-describedby={errors[`lots.${errorIndex}.expiry_date`] ? `lot-expiry-${lot.id}-error` : undefined}
-                                                                            className="h-9 w-full justify-between bg-white px-3 font-normal"
-                                                                        >
-                                                                            {lot.expiry_date
-                                                                                ? format(
-                                                                                    new Date(
-                                                                                        `${lot.expiry_date}T00:00:00`,
-                                                                                    ),
-                                                                                    "MMM dd, yyyy",
-                                                                                )
-                                                                                : "Select date"}
-
-                                                                            <CalendarDays className="size-4 text-muted-foreground" />
-                                                                        </Button>
-                                                                    }
-                                                                />
-
-                                                                <PopoverContent
-                                                                    className="w-auto p-0"
-                                                                    align="start"
-                                                                >
-                                                                    <Calendar
-                                                                        mode="single"
-                                                                        startMonth={new Date(new Date().getFullYear() - 1, 0)}
-                                                                        endMonth={new Date(new Date().getFullYear() + 20, 11)}
-                                                                        selected={
-                                                                            lot.expiry_date
-                                                                                ? new Date(
-                                                                                    `${lot.expiry_date}T00:00:00`,
-                                                                                )
-                                                                                : undefined
-                                                                        }
-                                                                        onSelect={(
-                                                                            date,
-                                                                        ) =>
-                                                                            setLotDefaults(
-                                                                                (
-                                                                                    prev,
-                                                                                ) =>
-                                                                                    prev.map(
-                                                                                        (
-                                                                                            item,
-                                                                                        ) =>
-                                                                                            item.id ===
-                                                                                            lot.id
-                                                                                                ? {
-                                                                                                    ...item,
-                                                                                                    expiry_date:
-                                                                                                        date
-                                                                                                            ? format(
-                                                                                                                    date,
-                                                                                                                    "yyyy-MM-dd",
-                                                                                                                )
-                                                                                                            : "",
-                                                                                                }
-                                                                                                : item,
-                                                                                    ),
-                                                                            )
-                                                                        }
-                                                                        captionLayout="dropdown"
-                                                                    />
-                                                                </PopoverContent>
-                                                            </Popover>
-                                                            <FieldError id={`lot-expiry-${lot.id}-error`}>
-                                                                {errors[`lots.${errorIndex}.expiry_date`]}
-                                                            </FieldError>
-                                                        </Field>
-
-                                                        <Button
-                                                            type="button"
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            className="size-9 text-muted-foreground hover:text-destructive"
+                                                return (
+                                                <div
+                                                    key={lot.id}
+                                                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)_auto] items-end gap-2 rounded-md border bg-white p-2"
+                                                >
+                                                    <Field className="gap-1 self-start">
+                                                        <FieldLabel
+                                                            htmlFor={`lot-${lot.id}`}
+                                                            className="text-xs"
+                                                        >
+                                                            Lot Number
+                                                        </FieldLabel>
+                                                        <Input
+                                                            id={`lot-${lot.id}`}
+                                                            aria-invalid={Boolean(errors[`lots.${errorIndex}.lot_number`])}
+                                                            aria-describedby={errors[`lots.${errorIndex}.lot_number`] ? `lot-${lot.id}-error` : undefined}
+                                                            value={
+                                                                lot.lot_number
+                                                            }
+                                                            placeholder="Enter lot number"
+                                                            autoComplete="off"
+                                                            className="h-9"
                                                             disabled={lot.id > 0 || form.processing}
-                                                            onClick={() =>
-                                                                setLotDefaults(
-                                                                    (prev) =>
-                                                                        prev.filter(
-                                                                            (
-                                                                                item,
-                                                                            ) =>
-                                                                                item.id !==
-                                                                                lot.id,
-                                                                        ),
-                                                                )
-                                                            }
-                                                            aria-label={`Remove lot entry ${index + 1}`}
-                                                        >
-                                                            <Trash2 className="size-4" />
-                                                        </Button>
-                                                    </div>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-                                    )}
+                                                            onChange={(e) => {
+                                                                setLotDefaults((prev) =>
+                                                                    prev.map((item) => {
+                                                                        if (item.id !== lot.id) {
+                                                                            return item;
+                                                                        }
 
-                                    {/* SERIAL DEFAULTS */}
-                                    {trackingMode?.code === "SERIAL" && (
-                                        <div className="space-y-2 border-t pt-3">
-                                            <div className="flex items-center justify-between">
-                                                <div>
-                                                    <p className="text-sm font-medium">
-                                                        Serial Information
-                                                    </p>
-                                                    <p className="text-xs text-muted-foreground">
-                                                        Initial serial identifiers.
-                                                    </p>
-                                                </div>
+                                                                        return {
+                                                                            ...item,
+                                                                            lot_number: e.target.value,
+                                                                        };
+                                                                    }),
+                                                                );
+                                                            }}
+                                                        />
+                                                        <FieldError id={`lot-${lot.id}-error`}>
+                                                            {errors[`lots.${errorIndex}.lot_number`]}
+                                                        </FieldError>
+                                                        <FieldError>{errors[`lots.${errorIndex}`]}</FieldError>
+                                                    </Field>
 
-                                                <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    variant="outline"
-                                                    disabled={form.processing}
-                                                    onClick={() => {
-                                                        setSerialDefaults(
-                                                            (prev) => [
-                                                                ...prev,
-                                                                {
-                                                                    id: nextTrackingId,
-                                                                    // lot_id: null,
-                                                                    serial_number: "",
-                                                                },
-                                                            ],
-                                                        );
-                                                        setNextTrackingId(
-                                                            (prev) => prev - 1,
-                                                        );
-                                                    }}
-                                                >
-                                                    <Plus className="size-3.5" />
-                                                    Add Serial
-                                                </Button>
-                                            </div>
+                                                    <Field className="gap-1 self-start">
+                                                        <FieldLabel htmlFor={`lot-expiry-${lot.id}`} className="text-xs">
+                                                            Expiration Date
+                                                        </FieldLabel>
 
-                                            <FieldError>{errors.serials}</FieldError>
-                                            <div className="space-y-2">
-                                                {serialDefaults.map((serial) => {
-                                                    const errorIndex = submittedRows.serials.indexOf(serial.id);
-
-                                                    return (
-                                                    <div
-                                                        key={serial.id}
-                                                        className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 rounded-md border bg-white p-2"
-                                                    >
-                                                        <Field className="gap-1">
-                                                            <FieldLabel
-                                                                htmlFor={`serial-${serial.id}`}
-                                                                className="text-xs"
-                                                            >
-                                                                Serial Number
-                                                            </FieldLabel>
-                                                            <Input
-                                                                id={`serial-${serial.id}`}
-                                                                aria-invalid={Boolean(errors[`serials.${errorIndex}.serial_number`])}
-                                                                aria-describedby={errors[`serials.${errorIndex}.serial_number`] ? `serial-${serial.id}-error` : undefined}
-                                                                value={
-                                                                    serial.serial_number
-                                                                }
-                                                                placeholder="Enter serial number"
-                                                                autoComplete="off"
-                                                                className="h-9"
-                                                                disabled={serial.id > 0 || form.processing}
-                                                                onChange={(e) =>
-                                                                    setSerialDefaults(
-                                                                        (prev) =>
-                                                                            prev.map(
-                                                                                (
-                                                                                    item,
-                                                                                ) =>
-                                                                                    item.id ===
-                                                                                    serial.id
-                                                                                        ? {
-                                                                                            ...item,
-                                                                                            serial_number:
-                                                                                                e
-                                                                                                    .target
-                                                                                                    .value,
-                                                                                        }
-                                                                                        : item,
-                                                                            ),
-                                                                    )
+                                                        <Popover>
+                                                            <PopoverTrigger
+                                                                render={
+                                                                    <Button
+                                                                        type="button"
+                                                                        variant="outline"
+                                                                        disabled={lot.id > 0 || form.processing}
+                                                                        id={`lot-expiry-${lot.id}`}
+                                                                        aria-invalid={Boolean(errors[`lots.${errorIndex}.expiry_date`])}
+                                                                        aria-describedby={errors[`lots.${errorIndex}.expiry_date`] ? `lot-expiry-${lot.id}-error` : undefined}
+                                                                        className="h-9 w-full justify-between bg-white px-3 font-normal"
+                                                                    >
+                                                                        {
+                                                                            lot.expiry_date
+                                                                                ? format(new Date(`${lot.expiry_date}T00:00:00`), "MMM dd, yyyy")
+                                                                                : "Select date"
+                                                                        }
+                                                                        <CalendarDays className="size-4 text-muted-foreground" />
+                                                                    </Button>
                                                                 }
                                                             />
-                                                            <FieldError id={`serial-${serial.id}-error`}>
-                                                                {errors[`serials.${errorIndex}.serial_number`]}
-                                                            </FieldError>
-                                                            <FieldError>{errors[`serials.${errorIndex}`]}</FieldError>
-                                                        </Field>
 
-                                                        <Button
-                                                            type="button"
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            className="size-9 text-muted-foreground hover:text-destructive"
-                                                            disabled={serial.id > 0 || form.processing}
-                                                            onClick={() =>
-                                                                setSerialDefaults(
-                                                                    (prev) =>
-                                                                        prev.filter(
-                                                                            (
-                                                                                item,
-                                                                            ) =>
-                                                                                item.id !==
-                                                                                serial.id,
-                                                                        ),
-                                                                )
-                                                            }
-                                                        >
-                                                            <Trash2 className="size-4" />
-                                                        </Button>
-                                                    </div>
-                                                    );
-                                                })}
-                                            </div>
+                                                            <PopoverContent
+                                                                className="w-auto p-0"
+                                                                align="start"
+                                                            >
+                                                                <Calendar
+                                                                    mode="single"
+                                                                    startMonth={new Date(new Date().getFullYear() - 1, 0)}
+                                                                    endMonth={new Date(new Date().getFullYear() + 20, 11)}
+                                                                    selected={lot.expiry_date
+                                                                        ? new Date(`${lot.expiry_date}T00:00:00`)
+                                                                        : undefined
+                                                                    }
+                                                                    onSelect={(date) => {
+                                                                        setLotDefaults((prev) =>
+                                                                            prev.map((item) => {
+                                                                                if (item.id !== lot.id) {
+                                                                                    return item;
+                                                                                }
+
+                                                                                return {
+                                                                                    ...item,
+                                                                                    expiry_date: date ? format(date, "yyyy-MM-dd") : "",
+                                                                                };
+                                                                            }),
+                                                                        );
+                                                                    }}
+                                                                    captionLayout="dropdown"
+                                                                />
+                                                            </PopoverContent>
+                                                        </Popover>
+                                                        <FieldError id={`lot-expiry-${lot.id}-error`}>
+                                                            {errors[`lots.${errorIndex}.expiry_date`]}
+                                                        </FieldError>
+                                                    </Field>
+
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="size-9 text-muted-foreground hover:text-destructive"
+                                                        disabled={lot.id > 0 || form.processing}
+                                                        onClick={() => {
+                                                            setLotDefaults((prev) =>
+                                                                prev.filter((item) => item.id !== lot.id),
+                                                            );
+                                                        }}
+                                                        aria-label={`Remove lot entry ${index + 1}`}
+                                                    >
+                                                        <Trash2 className="size-4" />
+                                                    </Button>
+                                                </div>
+                                                );
+                                            })}
                                         </div>
-                                    )}
-                                </FieldGroup>
-                            </FieldSet>
-                        </div>
+                                    </div>
+                                )}
+
+                                {/* SERIAL DEFAULTS */}
+                                {trackingMode?.code === "SERIAL" && (
+                                    <div className="space-y-2 border-t pt-3">
+                                        <div className="flex items-center justify-between">
+                                            <div>
+                                                <p className="text-sm font-medium">
+                                                    Serial Information
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    Initial serial identifiers.
+                                                </p>
+                                            </div>
+
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={form.processing}
+                                                onClick={() => {
+                                                    setSerialDefaults((prev) => [
+                                                        ...prev,
+                                                        {
+                                                            id: nextTrackingId,
+                                                            // lot_id: null,
+                                                            serial_number: "",
+                                                        },
+                                                    ]);
+
+                                                    setNextTrackingId((prev) => prev - 1);
+                                                }}
+                                            >
+                                                <Plus className="size-3.5" />
+                                                Add Serial
+                                            </Button>
+                                        </div>
+
+                                        <FieldError>{errors.serials}</FieldError>
+                                        <div className="space-y-2">
+                                            {serialDefaults.map((serial) => {
+                                                const errorIndex = submittedRows.serials.indexOf(serial.id);
+
+                                                return (
+                                                <div
+                                                    key={serial.id}
+                                                    className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 rounded-md border bg-white p-2"
+                                                >
+                                                    <Field className="gap-1">
+                                                        <FieldLabel
+                                                            htmlFor={`serial-${serial.id}`}
+                                                            className="text-xs"
+                                                        >
+                                                            Serial Number
+                                                        </FieldLabel>
+                                                        <Input
+                                                            id={`serial-${serial.id}`}
+                                                            aria-invalid={Boolean(errors[`serials.${errorIndex}.serial_number`])}
+                                                            aria-describedby={errors[`serials.${errorIndex}.serial_number`] ? `serial-${serial.id}-error` : undefined}
+                                                            value={
+                                                                serial.serial_number
+                                                            }
+                                                            placeholder="Enter serial number"
+                                                            autoComplete="off"
+                                                            className="h-9"
+                                                            disabled={serial.id > 0 || form.processing}
+                                                            onChange={(e) => {
+                                                                setSerialDefaults((prev) =>
+                                                                    prev.map((item) => {
+                                                                        if (item.id !== serial.id) {
+                                                                            return item;
+                                                                        }
+
+                                                                        return {
+                                                                            ...item,
+                                                                            serial_number: e.target.value,
+                                                                        };
+                                                                    }),
+                                                                );
+                                                            }}
+                                                        />
+                                                        <FieldError id={`serial-${serial.id}-error`}>
+                                                            {errors[`serials.${errorIndex}.serial_number`]}
+                                                        </FieldError>
+                                                        <FieldError>{errors[`serials.${errorIndex}`]}</FieldError>
+                                                    </Field>
+
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="size-9 text-muted-foreground hover:text-destructive"
+                                                        disabled={serial.id > 0 || form.processing}
+                                                        onClick={() => {
+                                                            setSerialDefaults((prev) =>
+                                                                prev.filter((item) => item.id !== serial.id),
+                                                            );
+                                                        }}
+                                                    >
+                                                        <Trash2 className="size-4" />
+                                                    </Button>
+                                                </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+                            </FieldGroup>
+                        </FieldSet>
                     </div>
                 </form>
 
