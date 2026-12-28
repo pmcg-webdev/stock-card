@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
- * @property Carbon|null $expiration_date
+ * @property Carbon|null $expiry_date
  */
 class Lot extends Model
 {
@@ -18,18 +18,15 @@ class Lot extends Model
     protected $fillable = [
         'product_id',
         'lot_number',
-        'expiration_date',
+        'expiry_date',
     ];
 
-    protected $attributes = [
-        'quantity_on_hand' => 0,
-    ];
+    protected $hidden = ['expiry_date_key'];
 
     protected function casts(): array
     {
         return [
-            'expiration_date' => 'date:Y-m-d',
-            'quantity_on_hand' => 'integer',
+            'expiry_date' => 'date:Y-m-d',
         ];
     }
 

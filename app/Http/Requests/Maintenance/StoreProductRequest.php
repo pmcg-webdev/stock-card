@@ -32,6 +32,9 @@ class StoreProductRequest extends FormRequest
      */
     public function rules(): array
     {
+        $trackingId = $this->input('tracking_type_id');
+        $trackingCode = is_numeric($trackingId) ? TrackingType::whereKey($trackingId)->value('code') : null;
+    
         return [
             'code' => ['required', 'string', 'max:60'],
 
@@ -59,14 +62,20 @@ class StoreProductRequest extends FormRequest
 
             // OPTIONAL: Lot and Serial Batch Importing
             'lots' => ['sometimes', 'array', 'list', 'max:100'],
-            'lots.*' => ['required', 'array:lot_number,expiration_date'],
-            'lots.*.lot_number' => ['required', 'string', 'max:60', 'distinct:ignore_case'],
-            'lots.*.expiration_date' => ['nullable', 'date_format:Y-m-d'],
+            'lots.*' => ['required', 'array:lot_number,expiry_date'],
+            'lots.*.lot_number' => ['required', 'string', 'max:60'],
+            'lots.*.expiry_date' => [
+                'nullable', 'date_format:Y-m-d', 'after:1000-01-01',
+                Rule::prohibitedIf($trackingCode === TrackingType::SERIAL),
+            ],
 
-            'serials' => ['sometimes', 'array', 'list', 'max:100'],
-            'serials.*' => ['required', 'array:serial_number,lot_id'],
+            'serials' => [
+                'sometimes', 'array', 'list', 'max:100', 
+                Rule::prohibitedIf($trackingCode === TrackingType::LOT)
+            ],
+            'serials.*' => ['required', 'array:serial_number'],
             'serials.*.serial_number' => ['required', 'string', 'max:60', 'distinct:ignore_case'],
-            'serials.*.lot_id' => ['nullable', 'integer'],
+            // 'serials.*.lot_id' => ['nullable', 'integer'],
         ];
     }
 
@@ -82,13 +91,12 @@ class StoreProductRequest extends FormRequest
                     ->where('code', $this->input('code'))
                     ->where('description', $this->input('description'))
                     ->where('unit_id', $this->input('unit_id'))
-                    ->where('tracking_type_id', $this->input('tracking_type_id'))
                     ->exists();
 
                 if ($duplicate) {
                     $validator->errors()->add(
                         'code',
-                        'A product with the same code, description, unit, and tracking type already exists.'
+                        'A product with the same code, description, and unit already exists.'
                     );
                 }
             },
@@ -109,13 +117,13 @@ class StoreProductRequest extends FormRequest
             'lots' => 'lot entries',
             'lots.*' => 'lot entry',
             'lots.*.lot_number' => 'lot number',
-            'lots.*.expiration_date' => 'expiration date',
+            'lots.*.expiry_date' => 'expiration date',
 
             // Serials
             'serials' => 'serial entries',
             'serials.*' => 'serial entry',
             'serials.*.serial_number' => 'serial number',
-            'serials.*.lot_id' => 'associated lot',
+            // 'serials.*.lot_id' => 'associated lot',
         ];
     }
 

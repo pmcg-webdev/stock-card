@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Serial extends Model
@@ -12,20 +13,10 @@ class Serial extends Model
 
     protected $fillable = [
         'product_id',
-        'lot_id',
+        // 'lot_id',
         'serial_number',
     ];
 
-    protected $attributes = [
-        'quantity_on_hand' => 0,
-    ];
-
-    protected function casts(): array
-    {
-        return [
-            'quantity_on_hand' => 'integer',
-        ];
-    }
 
     // Relationships
     public function product(): BelongsTo
@@ -33,8 +24,13 @@ class Serial extends Model
         return $this->belongsTo(Product::class)->withTrashed();
     }
 
-    public function lot(): BelongsTo
+    // public function lot(): BelongsTo
+    // {
+    //     return $this->belongsTo(Lot::class)->withTrashed();
+    // }
+
+    public function stockBalances(): HasMany
     {
-        return $this->belongsTo(Lot::class)->withTrashed();
+        return $this->hasMany(StockBalance::class);
     }
 }

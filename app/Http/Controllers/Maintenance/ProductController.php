@@ -178,9 +178,10 @@ class ProductController
             // Add Lot/Serial if exisitng  
             $trackCode = $product->trackingType?->code;
             
-            if ($trackCode === TrackingType::LOT && !empty($data['lots'])) {
+            if (!empty($data['lots'])) {
                 $this->addLots($product, $data['lots'], $request, $logger);
-            } elseif ($trackCode === TrackingType::SERIAL && !empty($data['serials'])) {
+            }
+            if ($trackCode === TrackingType::SERIAL && !empty($data['serials'])) {
                 $this->addSerials($product, $data['serials'], $request, $logger);
             }
 
@@ -230,7 +231,7 @@ class ProductController
                 'id',
                 'product_id',
                 'lot_number',
-                'expiration_date',
+                'expiry_date',
             ])
             ->orderBy('lot_number');
 
@@ -246,7 +247,7 @@ class ProductController
                     ->select([
                         'id',
                         'product_id',
-                        'lot_id',
+                        // 'lot_id',
                         'serial_number',
                     ])
                     ->orderBy('serial_number'),
@@ -295,13 +296,24 @@ class ProductController
                 );
             }
 
-            // Add Lot/Serial if exisitng  
+            // Add Lot/Serial if exisitng 
+            $product->unsetRelation('trackingType'); 
             $trackCode = $product->trackingType?->code;
             
+            if ($trackCode === TrackingType::SERIAL && $product->lots()->withTrashed()->whereNotNull('expiry_date')->exists()) {
+                throw ValidationException::withMessages([
+                    'tracking_type_id' => 'A product with dated lot identities cannot use SERIAL tracking.',
+                ]);
+            }
+            if ($trackCode === TrackingType::LOT && $product->serials()->withTrashed()->exists()) {
+                throw ValidationException::withMessages([
+                    'tracking_type_id' => 'A product with serial identities cannot use LOT tracking.',
+                ]);
+            }
+
             if (!empty($data['lots'])) {
                 $this->addLots($product, $data['lots'], $request, $logger);
             }
-
             if ($trackCode === TrackingType::SERIAL && !empty($data['serials'])) {
                 $this->addSerials($product, $data['serials'], $request, $logger);
             }
@@ -414,24 +426,25 @@ class ProductController
     private function addLots(Product $product, array $lots, Request $request, AuditLogger $logger): void 
     {
         foreach ($lots as $index => $data) {
-            if ($product->requires_expiry && empty($data['expiration_date'])) {
+            if ($product->requires_expiry && empty($data['expiry_date'])) {
                 throw ValidationException::withMessages([
-                    "lots.{$index}.expiration_date" => 'Expiration date is required.',
+                    "lots.{$index}.expiry_date" => 'Expiration date is required.',
                 ]);
             }
 
             if ($product->lots()->withTrashed()
                 ->where('lot_number', $data['lot_number'])
+                ->where('expiry_date', $data['expiry_date'] ?? null)
                 ->exists()
             ) {
                 throw ValidationException::withMessages([
-                    "lots.{$index}.lot_number" => 'This lot already exists for the product.',
+                    "lots.{$index}.lot_number" => 'This lot number and expiry bucket already exist for the product.',
                 ]);
             }
 
             $lot = $product->lots()->create([
                 'lot_number' => $data['lot_number'],
-                'expiration_date' => $data['expiration_date'] ?? null,
+                'expiry_date' => $data['expiry_date'] ?? null,
             ]);
 
             $logger->record(
@@ -458,7 +471,7 @@ class ProductController
 
             $serial = $product->serials()->create([
                 'serial_number' => $data['serial_number'],
-                'lot_id' => null,
+                // 'lot_id' => null,
             ]);
 
             $logger->record(

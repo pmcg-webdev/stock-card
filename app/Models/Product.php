@@ -52,4 +52,10 @@ class Product extends Model
     {
         return $this->hasMany(Serial::class);
     }
+
+
+    public function balances(): HasMany
+    {
+        return $this->hasMany(StockBalance::class);
+    }
 }

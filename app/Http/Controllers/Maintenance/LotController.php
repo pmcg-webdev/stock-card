@@ -25,7 +25,7 @@ class LotController
             ],
         ]);
 
-        $query = $product->lots();
+        $query = $product->lots()->withSum('stockBalances as quantity', 'quantity');
 
         match ($filters['status'] ?? 'active') {
             'active'  => $query,
@@ -40,18 +40,18 @@ class LotController
         }
 
         if (isset($filters['in_stock'])) {
-            $inStock = (bool) $filters['in_stock'];
-
-            $query->where('quantity_on_hand', $inStock ? '>' : '=', 0);
+            (bool) $filters['in_stock']
+                ? $query->whereHas('stockBalances', fn ($positions) => $positions->where('quantity', '>', 0))
+                : $query->whereDoesntHave('stockBalances', fn ($positions) => $positions->where('quantity', '>', 0));
         }
 
         if (isset($filters['expires_before'])) {
-            $query->where('expiration_date', '<=', $filters['expires_before']);
+            $query->where('expiry_date', '<=', $filters['expires_before']);
         }
 
         return response()->json(
             $query->orderBy('lot_number')->orderBy('id')
-                ->paginate(15)
+                ->paginate(10)
                 ->withQueryString()
         );
     }
@@ -82,7 +82,8 @@ class LotController
                 'product.category',
                 'product.unit',
                 'product.trackingType',
-            ])
+                'stockBalances.serial',
+            ])->loadSum('stockBalances as quantity', 'quantity')
         );
     }
 

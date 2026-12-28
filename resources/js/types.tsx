@@ -89,14 +89,18 @@ export type Lot = {
     id: number;
     product_id: number;
     lot_number: string;
-    expiration_date: string | null;
+    expiry_date: string | null;
+    quantity?: number;
+    deleted_at?: string | null;
 };
 
 export type Serial = {
     id: number;
     product_id: number;
-    lot_id: number | null;
+    // lot_id: number | null;
     serial_number: string;
+    quantity?: number;
+    deleted_at?: string | null;
 };
 
 

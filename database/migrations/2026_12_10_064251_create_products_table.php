@@ -36,7 +36,7 @@ return new class extends Migration
 
             // Composite
             $table->unique([
-                'code', 'description', 'unit_id', 'tracking_type_id',
+                'code', 'description', 'unit_id',
             ], 'products_identity_unique');
         });
     }

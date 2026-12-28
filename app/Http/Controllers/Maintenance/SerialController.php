@@ -24,7 +24,7 @@ class SerialController
             ],
         ]);
 
-        $query = $product->serials()->with('lot');
+        $query = $product->serials()->withSum('stockBalances as quantity', 'quantity');
 
         match ($filters['status'] ?? 'active') {
             'active'  => $query,
@@ -39,21 +39,21 @@ class SerialController
         }
 
         if (isset($filters['in_stock'])) {
-            $inStock = (bool) $filters['in_stock'];
-
-            $query->where('quantity_on_hand', $inStock ? '>' : '=', 0);
+            (bool) $filters['in_stock']
+                ? $query->whereHas('stockBalances', fn ($positions) => $positions->where('quantity', '>', 0))
+                : $query->whereDoesntHave('stockBalances', fn ($positions) => $positions->where('quantity', '>', 0));
         }
 
         if (isset($filters['has_lot'])) {
             (bool) $filters['has_lot']
-                ? $query->whereNotNull('lot_id')
-                : $query->whereNull('lot_id');
+                ? $query->whereHas('stockBalances', fn ($positions) => $positions->whereNotNull('lot_id'))
+                : $query->whereDoesntHave('stockBalances', fn ($positions) => $positions->whereNotNull('lot_id'));
         }
 
         return response()->json(
             $query->orderBy('serial_number')
                 ->orderBy('id')
-                ->paginate(15)
+                ->paginate(10)
                 ->withQueryString()
         );
     }
@@ -84,8 +84,8 @@ class SerialController
                 'product.category',
                 'product.unit',
                 'product.trackingType',
-                'lot',
-            ])
+                'stockBalances.lot',
+            ])->loadSum('stockBalances as quantity', 'quantity')
         );
     }
 

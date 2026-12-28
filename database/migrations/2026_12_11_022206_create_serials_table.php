@@ -18,10 +18,9 @@ return new class extends Migration
                 ->restrictOnDelete()
                 ->restrictOnUpdate();
 
-            $table->foreignId('lot_id')->nullable();
+            // $table->foreignId('lot_id')->nullable();
 
             $table->string('serial_number', 60);
-            $table->unsignedBigInteger('quantity_on_hand')->default(0);
 
             $table->timestamps();
             $table->softDeletes();
@@ -34,14 +33,6 @@ return new class extends Migration
             $table->unique([
                 'product_id', 'id',
             ], 'serials_product_id_unique');
-
-            // $table->foreign([
-            //     'product_id', 'lot_id',
-            // ], 'serials_product_lot_foreign')
-            //     ->references(['product_id', 'id'])
-            //     ->on('lots')
-            //     ->restrictOnDelete()
-            //     ->restrictOnUpdate();
         });
     }
 

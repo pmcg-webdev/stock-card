@@ -129,14 +129,17 @@ export default function Products({
                 trackingMode?.code === "SERIAL"
                     ? lotDefaults
                         .filter((lot) => lot.id < 0)
-                        .map(({ id, ...lot }) => lot)
+                        .map(({ id, ...lot }) => ({
+                            ...lot,
+                            expiry_date: trackingMode?.code === "LOT" ? lot.expiry_date : null,
+                        }))
                     : [],
 
             serials:
                 trackingMode?.code === "SERIAL"
                     ? serialDefaults
                         .filter((serial) => serial.id < 0)
-                        .map(({ id, lot_id, ...serial }) => serial)
+                        .map(({ id, ...serial }) => serial)
                     : [],
         }));
 
@@ -447,7 +450,7 @@ export default function Products({
                                                             {
                                                                 id: nextTrackingId,
                                                                 lot_number: "",
-                                                                expiration_date: null,
+                                                                expiry_date: null,
                                                             },
                                                         ]);
 
@@ -527,14 +530,14 @@ export default function Products({
                                                                             variant="outline"
                                                                             disabled={lot.id > 0 || form.processing}
                                                                             id={`lot-expiry-${lot.id}`}
-                                                                            aria-invalid={Boolean(errors[`lots.${errorIndex}.expiration_date`])}
-                                                                            aria-describedby={errors[`lots.${errorIndex}.expiration_date`] ? `lot-expiry-${lot.id}-error` : undefined}
+                                                                            aria-invalid={Boolean(errors[`lots.${errorIndex}.expiry_date`])}
+                                                                            aria-describedby={errors[`lots.${errorIndex}.expiry_date`] ? `lot-expiry-${lot.id}-error` : undefined}
                                                                             className="h-9 w-full justify-between bg-white px-3 font-normal"
                                                                         >
-                                                                            {lot.expiration_date
+                                                                            {lot.expiry_date
                                                                                 ? format(
                                                                                     new Date(
-                                                                                        `${lot.expiration_date}T00:00:00`,
+                                                                                        `${lot.expiry_date}T00:00:00`,
                                                                                     ),
                                                                                     "MMM dd, yyyy",
                                                                                 )
@@ -554,9 +557,9 @@ export default function Products({
                                                                         startMonth={new Date(new Date().getFullYear() - 1, 0)}
                                                                         endMonth={new Date(new Date().getFullYear() + 20, 11)}
                                                                         selected={
-                                                                            lot.expiration_date
+                                                                            lot.expiry_date
                                                                                 ? new Date(
-                                                                                    `${lot.expiration_date}T00:00:00`,
+                                                                                    `${lot.expiry_date}T00:00:00`,
                                                                                 )
                                                                                 : undefined
                                                                         }
@@ -575,7 +578,7 @@ export default function Products({
                                                                                             lot.id
                                                                                                 ? {
                                                                                                     ...item,
-                                                                                                    expiration_date:
+                                                                                                    expiry_date:
                                                                                                         date
                                                                                                             ? format(
                                                                                                                     date,
@@ -592,7 +595,7 @@ export default function Products({
                                                                 </PopoverContent>
                                                             </Popover>
                                                             <FieldError id={`lot-expiry-${lot.id}-error`}>
-                                                                {errors[`lots.${errorIndex}.expiration_date`]}
+                                                                {errors[`lots.${errorIndex}.expiry_date`]}
                                                             </FieldError>
                                                         </Field>
 
@@ -649,7 +652,7 @@ export default function Products({
                                                                 ...prev,
                                                                 {
                                                                     id: nextTrackingId,
-                                                                    lot_id: null,
+                                                                    // lot_id: null,
                                                                     serial_number: "",
                                                                 },
                                                             ],

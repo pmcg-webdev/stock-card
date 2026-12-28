@@ -31,6 +31,9 @@ class UpdateProductRequest extends FormRequest
      */
     public function rules(): array
     {
+        $trackingId = $this->input('tracking_type_id', $this->route('product')?->tracking_type_id);
+        $trackingCode = is_numeric($trackingId) ? TrackingType::whereKey($trackingId)->value('code') : null;
+    
         return [
             'code' => ['sometimes', 'required', 'string', 'max:60'],
 
@@ -61,14 +64,20 @@ class UpdateProductRequest extends FormRequest
 
             // OPTIONAL: Lot and Serial Batch Importing
             'lots' => ['sometimes', 'array', 'list', 'max:100'],
-            'lots.*' => ['required', 'array:lot_number,expiration_date'],
-            'lots.*.lot_number' => ['required', 'string', 'max:60', 'distinct:ignore_case'],
-            'lots.*.expiration_date' => ['nullable', 'date_format:Y-m-d'],
+            'lots.*' => ['required', 'array:lot_number,expiry_date'],
+            'lots.*.lot_number' => ['required', 'string', 'max:60'],
+            'lots.*.expiry_date' => [
+                'nullable', 'date_format:Y-m-d', 'after:1000-01-01',
+                Rule::prohibitedIf($trackingCode === TrackingType::SERIAL),
+            ],
 
-            'serials' => ['sometimes', 'array', 'list', 'max:100'],
-            'serials.*' => ['required', 'array:serial_number,lot_id'],
+            'serials' => [
+                'sometimes', 'array', 'list', 'max:100', 
+                Rule::prohibitedIf($trackingCode === TrackingType::LOT)
+            ],
+            'serials.*' => ['required', 'array:serial_number'],
             'serials.*.serial_number' => ['required', 'string', 'max:60', 'distinct:ignore_case'],
-            'serials.*.lot_id' => ['nullable', 'integer'],
+            // 'serials.*.lot_id' => ['nullable', 'integer'],
         ];
     }
 
@@ -93,15 +102,12 @@ class UpdateProductRequest extends FormRequest
                     ->where('unit_id', $this->input(
                         'unit_id', $product->unit_id
                     ))
-                    ->where('tracking_type_id', $this->input(
-                        'tracking_type_id', $product->tracking_type_id
-                    ))
                     ->exists();
 
                 if ($duplicate) {
                     $validator->errors()->add(
                         'code',
-                        'A product with the same code, description, unit, and tracking type already exists.'
+                        'A product with the same code, description, and unit already exists.'
                     );
                 }
             },

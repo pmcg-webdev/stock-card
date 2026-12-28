@@ -19,21 +19,35 @@ return new class extends Migration
                 ->restrictOnUpdate();
 
             $table->string('lot_number', 60);
-            $table->date('expiration_date')->nullable();
-            $table->unsignedBigInteger('quantity_on_hand')->default(0);
+            $table->date('expiry_date')->nullable();
+            $table->date('expiry_date_key')
+                ->storedAs("COALESCE(expiry_date, CAST('1000-01-01' AS DATE))")
+                ->invisible();
 
             $table->timestamps();
             $table->softDeletes();
 
-            // Composite
-            $table->unique([
-                'product_id', 'lot_number',
-            ], 'lots_product_number_unique');
-
+            // Composite / Indexes
             $table->unique([
                 'product_id', 'id',
-        ], 'lots_product_id_unique');
+            ], 'lots_product_id_unique');
+            $table->index(['product_id', 'expiry_date']);
+
+            $table->unique(
+                ['product_id', 'lot_number', 'expiry_date_key'],
+                'uq_lot_product_number_expiry'
+            );
         });
+        
+        // Check Validations
+        DB::statement(<<<'SQL'
+            ALTER TABLE lots
+                ADD CONSTRAINT chk_lot_expiry_key
+                CHECK (
+                    expiry_date IS NULL
+                    OR expiry_date > '1000-01-01'
+                )
+        SQL);
     }
 
     /**

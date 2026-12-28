@@ -52,28 +52,28 @@ class DemoSeeder extends Seeder
         ['L026', 'Reusable Tubing Organizer', 'Ancillary', 'Set', false],
     ];
 
-    // [code suffix, description, category, unit, has grouped lots]
+    // [code suffix, description, category, unit]
     private const SERIAL_PRODUCTS = [
-        ['S001', 'Diagnostic Sensor Cartridge', 'Laboratory and Diagnostic', 'Piece', true],
-        ['S002', 'Calibration Cartridge', 'Laboratory and Diagnostic', 'Piece', true],
-        ['S003', 'Sterile Probe Kit', 'Surgery', 'Kit', true],
-        ['S004', 'Single-use Pressure Sensor', 'Critical Care', 'Piece', true],
-        ['S005', 'Diagnostic Reagent Cartridge', 'Laboratory and Diagnostic', 'Piece', true],
-        ['S006', 'Sterile Monitoring Sensor', 'Critical Care', 'Piece', true],
-        ['S007', 'Serialized Test Cassette', 'Laboratory and Diagnostic', 'Cassette', true],
-        ['S008', 'Sterile Endoscopy Kit', 'Gastroenterology', 'Kit', true],
-        ['S009', 'Sterile Infusion Cartridge', 'IV Therapy', 'Piece', true],
-        ['S010', 'Sterile Respiratory Sensor', 'Airway Management', 'Piece', true],
-        ['S011', 'Patient Monitor', 'Equipment', 'Unit', true],
-        ['S012', 'Infusion Pump', 'Equipment', 'Unit', true],
-        ['S013', 'Pulse Oximeter', 'Critical Care', 'Unit', true],
-        ['S014', 'Digital Thermometer', 'Primary Care', 'Unit', true],
-        ['S015', 'Portable Suction Machine', 'Equipment', 'Unit', true],
-        ['S016', 'ECG Machine', 'Equipment', 'Unit', false],
-        ['S017', 'Ultrasound Console', 'Equipment', 'Unit', false],
-        ['S018', 'Laboratory Analyzer', 'Laboratory and Diagnostic', 'Unit', false],
-        ['S019', 'Barcode Scanner', 'Computer Peripherals', 'Unit', false],
-        ['S020', 'Digital Weighing Scale', 'Equipment', 'Unit', false],
+        ['S001', 'Diagnostic Sensor Cartridge', 'Laboratory and Diagnostic', 'Piece'],
+        ['S002', 'Calibration Cartridge', 'Laboratory and Diagnostic', 'Piece'],
+        ['S003', 'Sterile Probe Kit', 'Surgery', 'Kit'],
+        ['S004', 'Single-use Pressure Sensor', 'Critical Care', 'Piece'],
+        ['S005', 'Diagnostic Reagent Cartridge', 'Laboratory and Diagnostic', 'Piece'],
+        ['S006', 'Sterile Monitoring Sensor', 'Critical Care', 'Piece'],
+        ['S007', 'Serialized Test Cassette', 'Laboratory and Diagnostic', 'Cassette'],
+        ['S008', 'Sterile Endoscopy Kit', 'Gastroenterology', 'Kit'],
+        ['S009', 'Sterile Infusion Cartridge', 'IV Therapy', 'Piece'],
+        ['S010', 'Sterile Respiratory Sensor', 'Airway Management', 'Piece'],
+        ['S011', 'Patient Monitor', 'Equipment', 'Unit'],
+        ['S012', 'Infusion Pump', 'Equipment', 'Unit'],
+        ['S013', 'Pulse Oximeter', 'Critical Care', 'Unit'],
+        ['S014', 'Digital Thermometer', 'Primary Care', 'Unit'],
+        ['S015', 'Portable Suction Machine', 'Equipment', 'Unit'],
+        ['S016', 'ECG Machine', 'Equipment', 'Unit'],
+        ['S017', 'Ultrasound Console', 'Equipment', 'Unit'],
+        ['S018', 'Laboratory Analyzer', 'Laboratory and Diagnostic', 'Unit'],
+        ['S019', 'Barcode Scanner', 'Computer Peripherals', 'Unit'],
+        ['S020', 'Digital Weighing Scale', 'Equipment', 'Unit'],
     ];
 
     // Fixed dates keep reruns deterministic. These are synthetic scenarios only.
@@ -136,26 +136,16 @@ class DemoSeeder extends Seeder
                 }
             }
 
-            foreach (self::SERIAL_PRODUCTS as [$code, $description, $category, $unit, $expiry, $grouped]) {
+            foreach (self::SERIAL_PRODUCTS as [$code, $description, $category, $unit]) {
                 $product = $this->seedProduct($admin, $logger, $code, $description,
-                    $categories[$category], $units[$unit], $tracking[TrackingType::SERIAL], $expiry);
+                    $categories[$category], $units[$unit], $tracking[TrackingType::SERIAL], false);
 
                 if ($product->trashed()) {
                     continue;
                 }
 
-                $lotA = $grouped ? $this->seedLot($admin, $logger, $product, 1, null) : null;
-                $lotB = $grouped ? $this->seedLot($admin, $logger, $product, 2, null) : null;
-
                 for ($i = 1; $i <= 10; $i++) {
-                    $lot = $i <= 4 ? $lotA : ($i <= 8 ? $lotB : null);
-
-                    if ($lot?->trashed()) {
-                        continue;
-                    }
-
-                    $this->seedSerial($admin, $logger, $product, $lot, $i,
-                        $expiry ? self::EXPIRATIONS[($i - 1) % 3] : null);
+                    $this->seedSerial($admin, $logger, $product, $i);
                 }
             }
         });
@@ -177,8 +167,8 @@ class DemoSeeder extends Seeder
             'code' => 'DEMO-STK-'.$code,
             'description' => $description,
             'unit_id' => $unitId,
-            'tracking_type_id' => $trackingId,
         ], [
+            'tracking_type_id' => $trackingId,
             'category_id' => $categoryId,
             'requires_expiry' => $expiry,
         ]);
@@ -187,8 +177,8 @@ class DemoSeeder extends Seeder
             return $product;
         }
 
-        if ((int) $product->category_id !== $categoryId || $product->requires_expiry !== $expiry) {
-            throw new RuntimeException("Demo product {$product->id} has conflicting category or expiry configuration.");
+        if ((int) $product->category_id !== $categoryId || (int) $product->tracking_type_id !== $trackingId || $product->requires_expiry !== $expiry) {
+            throw new RuntimeException("Demo product {$product->id} has conflicting category, tracking or expiry configuration.");
         }
 
         if ($product->wasRecentlyCreated) {
@@ -210,15 +200,14 @@ class DemoSeeder extends Seeder
         $lot = Lot::withTrashed()->firstOrCreate([
             'product_id' => $product->id,
             'lot_number' => sprintf('DEMO-LOT-%03d', $number),
-        ], [
-            'expiration_date' => $expiry,
+            'expiry_date' => $expiry,
         ]);
 
         if ($lot->trashed()) {
             return $lot;
         }
 
-        if ($lot->expiration_date?->format('Y-m-d') !== $expiry) {
+        if ($lot->expiry_date?->format('Y-m-d') !== $expiry) {
             throw new RuntimeException("Demo lot {$lot->id} has a conflicting expiration date.");
         }
 
@@ -232,28 +221,18 @@ class DemoSeeder extends Seeder
     }
 
     private function seedSerial(
-        User $admin, 
-        AuditLogger $logger, 
-        Product $product, 
-        ?Lot $lot, 
-        int $number, 
-        ?string $expiry,
+        User $admin,
+        AuditLogger $logger,
+        Product $product,
+        int $number,
     ): Serial {
         $serial = Serial::withTrashed()->firstOrCreate([
             'product_id' => $product->id,
             'serial_number' => sprintf('DEMO-SN-%03d', $number),
-        ], [
-            'lot_id' => $lot?->id,
-            'expiration_date' => $expiry,
         ]);
 
         if ($serial->trashed()) {
             return $serial;
-        }
-
-        if (($serial->lot_id === null ? null : (int) $serial->lot_id) !== $lot?->id
-            || $serial->expiration_date?->format('Y-m-d') !== $expiry) {
-            throw new RuntimeException("Demo serial {$serial->id} has conflicting lot or expiration metadata.");
         }
 
         if ($serial->wasRecentlyCreated) {
