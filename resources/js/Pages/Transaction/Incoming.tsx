@@ -127,11 +127,13 @@ export default function Incoming() {
                                             setQuery(value);
                                             setSelectedProduct(null);
                                             setProductOptions([]);
+                                            setExpirationDate(undefined);
                                             setSearchError("");
                                             setSearching(value.trim().length >= 2);
                                         }}
                                         onValueChange={(product) => {
                                             setSelectedProduct(product);
+                                            setExpirationDate(undefined);
                                             if (!product) return;
 
                                             setQuery(getProductLabel(product));
@@ -230,212 +232,220 @@ export default function Incoming() {
                         </FieldSet>
                         
                         {/* Lot Field */}
-                        <FieldSet className="rounded-lg border bg-muted/40 p-4">
-                            <FieldTitle>Lot Information</FieldTitle>
-                            <FieldDescription className="-mt-3!">
-                                Select an existing lot or create a new one to complete transaction.
-                            </FieldDescription>
+                        {selectedProduct?.tracking_type?.code === "LOT" && (
+                            <FieldSet className="rounded-lg border bg-muted/40 p-4">
+                                <FieldTitle>Lot Information</FieldTitle>
+                                <FieldDescription className="-mt-3!">
+                                    Select an existing lot or create a new one to complete transaction.
+                                </FieldDescription>
 
-                            <FieldGroup className="grid gap-4 sm:grid-cols-2">
-                                <Field className="sm:col-span-2">
-                                    <FieldLabel htmlFor="incoming-lot">Lot Number</FieldLabel>
-                                    <Combobox name="lot_id" items={emptyOptions}>
-                                        <ComboboxInput
-                                            id="incoming-lot"
-                                            placeholder="Search lot number..."
-                                            className="w-full bg-background"
-                                        />
-                                        <ComboboxContent>
-                                            <ComboboxEmpty>No lots available.</ComboboxEmpty>
-                                            <ComboboxList>
-                                                {(option) => (
-                                                    <ComboboxItem key={option.value} value={option}>
-                                                        {option.label}
-                                                    </ComboboxItem>
-                                                )}
-                                            </ComboboxList>
-                                        </ComboboxContent>
-                                    </Combobox>
-                                </Field>
-                                {/* <Field>
-                                    <FieldLabel htmlFor="incoming-lot-stock">Total Items per Lot</FieldLabel>
-                                    <Input
-                                        id="incoming-lot-stock"
-                                        placeholder="Selected lot's current stock"
-                                        readOnly
-                                        className="bg-muted"
-                                    />
-                                </Field> */}
-                                <Field>
-                                    <FieldLabel htmlFor="incoming-expiry">
-                                        Lot Expiration Date
-                                    </FieldLabel>
-                                    <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-                                        <PopoverTrigger render={
-                                            <Button
-                                                id="incoming-expiry"
-                                                type="button"
-                                                variant="outline"
-                                                className={`w-full justify-start text-left font-normal ${
-                                                    !expirationDate ? "text-muted-foreground" : ""
-                                                }`}
-                                            >
-                                                <CalendarIcon className="mr-2 h-4 w-4" />
-
-                                                {expirationDate
-                                                    ? format(expirationDate, "PPP")
-                                                    : "Select expiration date"}
-                                            </Button>
-                                        }/>
-                                        <PopoverContent className="w-auto p-0" align="start">
-                                            <Calendar
-                                                mode="single"
-                                                selected={expirationDate}
-                                                captionLayout="dropdown"
-                                                startMonth={new Date(new Date().getFullYear() - 1, 0)}
-                                                endMonth={new Date(new Date().getFullYear() + 20, 11)}
-                                                onSelect={(date) => {
-                                                    setExpirationDate(date)
-                                                    setCalendarOpen(false)
-                                                }}
+                                <FieldGroup className="grid gap-4 sm:grid-cols-2">
+                                    <Field className="sm:col-span-2">
+                                        <FieldLabel htmlFor="incoming-lot">Lot Number</FieldLabel>
+                                        <Combobox name="lot_id" items={emptyOptions}>
+                                            <ComboboxInput
+                                                id="incoming-lot"
+                                                placeholder="Search lot number..."
+                                                className="w-full bg-background"
                                             />
-                                        </PopoverContent>
-                                    </Popover>
+                                            <ComboboxContent>
+                                                <ComboboxEmpty>No lots available.</ComboboxEmpty>
+                                                <ComboboxList>
+                                                    {(option) => (
+                                                        <ComboboxItem key={option.value} value={option}>
+                                                            {option.label}
+                                                        </ComboboxItem>
+                                                    )}
+                                                </ComboboxList>
+                                            </ComboboxContent>
+                                        </Combobox>
+                                    </Field>
+                                    {/* <Field>
+                                        <FieldLabel htmlFor="incoming-lot-stock">Total Items per Lot</FieldLabel>
+                                        <Input
+                                            id="incoming-lot-stock"
+                                            placeholder="Selected lot's current stock"
+                                            readOnly
+                                            className="bg-muted"
+                                        />
+                                    </Field> */}
+                                    <Field>
+                                        <FieldLabel htmlFor="incoming-expiry">
+                                            Lot Expiration Date
+                                        </FieldLabel>
+                                        <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                                            <PopoverTrigger render={
+                                                <Button
+                                                    id="incoming-expiry"
+                                                    type="button"
+                                                    variant="outline"
+                                                    className={`w-full justify-start text-left font-normal ${
+                                                        !expirationDate ? "text-muted-foreground" : ""
+                                                    }`}
+                                                >
+                                                    <CalendarIcon className="mr-2 h-4 w-4" />
 
-                                    <input
-                                        type="hidden"
-                                        name="expiration_date"
-                                        value={
-                                            expirationDate
-                                                ? format(expirationDate, "yyyy-MM-dd")
-                                                : ""
-                                        }
-                                    />
-                                </Field>
-                                <Field>
-                                    <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
-                                    <Input
-                                        id="incoming-quantity"
-                                        name="quantity"
-                                        type="number"
-                                        min={1}
-                                        step={1}
-                                        placeholder="Enter received quantity"
-                                    />
-                                </Field>
-                            </FieldGroup>
-                        </FieldSet>
+                                                    {expirationDate
+                                                        ? format(expirationDate, "PPP")
+                                                        : "Select expiration date"}
+                                                </Button>
+                                            }/>
+                                            <PopoverContent className="w-auto p-0" align="start">
+                                                <Calendar
+                                                    mode="single"
+                                                    selected={expirationDate}
+                                                    captionLayout="dropdown"
+                                                    startMonth={new Date(new Date().getFullYear() - 1, 0)}
+                                                    endMonth={new Date(new Date().getFullYear() + 20, 11)}
+                                                    onSelect={(date) => {
+                                                        setExpirationDate(date)
+                                                        setCalendarOpen(false)
+                                                    }}
+                                                />
+                                            </PopoverContent>
+                                        </Popover>
+
+                                        <input
+                                            type="hidden"
+                                            name="expiration_date"
+                                            value={
+                                                expirationDate
+                                                    ? format(expirationDate, "yyyy-MM-dd")
+                                                    : ""
+                                            }
+                                        />
+                                    </Field>
+                                    <Field>
+                                        <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
+                                        <Input
+                                            id="incoming-quantity"
+                                            name="quantity"
+                                            type="number"
+                                            min={1}
+                                            step={1}
+                                            placeholder="Enter received quantity"
+                                        />
+                                    </Field>
+                                </FieldGroup>
+                            </FieldSet>
+                        )}
                         
                         {/* Serial Field */}
-                        <FieldSet className="rounded-lg border bg-muted/40 p-4">
-                            <FieldTitle>Serial Information</FieldTitle>
-                            <FieldDescription className="-mt-3!">
-                                Select existing serial or create a new one to complete transaction.
-                            </FieldDescription>
+                        {selectedProduct?.tracking_type?.code === "SERIAL" && (
+                            <FieldSet className="rounded-lg border bg-muted/40 p-4">
+                                <FieldTitle>Serial Information</FieldTitle>
+                                <FieldDescription className="-mt-3!">
+                                    Select existing serial or create a new one to complete transaction.
+                                </FieldDescription>
 
-                            <FieldGroup className="grid gap-4 sm:grid-cols-5">
-                                <Field className="col-span-3">
-                                    <FieldLabel htmlFor="incoming-serial">Serial Number</FieldLabel>
-                                    <Combobox name="serial_id" items={emptyOptions}>
-                                        <ComboboxInput
-                                            id="incoming-serial"
-                                            placeholder="Search serial number..."
-                                            className="w-full bg-background"
+                                <FieldGroup className="grid gap-4 sm:grid-cols-5">
+                                    <Field className="col-span-3">
+                                        <FieldLabel htmlFor="incoming-serial">Serial Number</FieldLabel>
+                                        <Combobox name="serial_id" items={emptyOptions}>
+                                            <ComboboxInput
+                                                id="incoming-serial"
+                                                placeholder="Search serial number..."
+                                                className="w-full bg-background"
+                                            />
+                                            <ComboboxContent>
+                                                <ComboboxEmpty>No serials available.</ComboboxEmpty>
+                                                <ComboboxList>
+                                                    {(option) => (
+                                                        <ComboboxItem key={option.value} value={option}>
+                                                            {option.label}
+                                                        </ComboboxItem>
+                                                    )}
+                                                </ComboboxList>
+                                            </ComboboxContent>
+                                        </Combobox>
+                                    </Field>
+                                    <Field className="col-span-2">
+                                        <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
+                                        <Input
+                                            id="incoming-quantity"
+                                            name="quantity"
+                                            type="number"
+                                            min={1}
+                                            step={1}
+                                            placeholder="Enter received quantity"
                                         />
-                                        <ComboboxContent>
-                                            <ComboboxEmpty>No serials available.</ComboboxEmpty>
-                                            <ComboboxList>
-                                                {(option) => (
-                                                    <ComboboxItem key={option.value} value={option}>
-                                                        {option.label}
-                                                    </ComboboxItem>
-                                                )}
-                                            </ComboboxList>
-                                        </ComboboxContent>
-                                    </Combobox>
-                                </Field>
-                                <Field className="col-span-2">
-                                    <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
-                                    <Input
-                                        id="incoming-quantity"
-                                        name="quantity"
-                                        type="number"
-                                        min={1}
-                                        step={1}
-                                        placeholder="Enter received quantity"
-                                    />
-                                </Field>
-                            </FieldGroup>
-                        </FieldSet>
+                                    </Field>
+                                </FieldGroup>
+                            </FieldSet>
+                        )}
                         
                         {/* Transaction Details */}
-                        <FieldSet className="relative rounded-lg border bg-muted/40 p-4">
-                            <Badge
-                                variant="outline"
-                                className="absolute right-4 top-4 rounded-full border-blue-300 bg-blue-300/60 px-5 py-3 font-semibold text-blue-800"
-                            >
-                                INBOUND
-                            </Badge>
-                            <FieldTitle>Transaction Details</FieldTitle>
-                            <FieldDescription className="-mt-3!">
-                                Enter the received quantity, reference, and transaction date.
-                            </FieldDescription>
+                        {selectedProduct ? (
+                            <FieldSet className="relative rounded-lg border bg-muted/40 p-4">
+                                <Badge
+                                    variant="outline"
+                                    className="absolute right-4 top-4 rounded-full border-blue-300 bg-blue-300/60 px-5 py-3 font-semibold text-blue-800"
+                                >
+                                    INBOUND
+                                </Badge>
+                                <FieldTitle>Transaction Details</FieldTitle>
+                                <FieldDescription className="-mt-3!">
+                                    Enter the received quantity, reference, and transaction date.
+                                </FieldDescription>
 
-                            <FieldGroup className="grid gap-4 sm:grid-cols-2">
-                                {/* <Field>
-                                    <FieldLabel htmlFor="incoming-type">Type</FieldLabel>
-                                    <Input
-                                        id="incoming-type"
-                                        name="transaction_type"
-                                        value="IN"
-                                        readOnly
-                                        className="bg-muted"
-                                    />
-                                </Field> */}
-                                {/* <Field>
-                                    <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
-                                    <Input
-                                        id="incoming-quantity"
-                                        name="quantity"
-                                        type="number"
-                                        min={1}
-                                        step={1}
-                                        placeholder="Enter received quantity"
-                                    />
-                                </Field> */}
-                                <Field>
-                                    <FieldLabel htmlFor="incoming-date">Date of Transaction</FieldLabel>
-                                    <Input id="incoming-date" name="transaction_at" type="datetime-local" />
-                                </Field>
-                                <Field>
-                                    <FieldLabel htmlFor="incoming-posted-date">Date of Posting</FieldLabel>
-                                    <Input
-                                        id="incoming-posted-date"
-                                        placeholder="Assigned when posted"
-                                        readOnly
-                                        className="bg-muted"
-                                    />
-                                </Field>
-                                <Field className="sm:col-span-2">
-                                    <FieldLabel htmlFor="incoming-reference">Reference In</FieldLabel>
-                                    <Input
-                                        id="incoming-reference"
-                                        name="reference"
-                                        placeholder="Delivery receipt, invoice, or reference number"
-                                    />
-                                </Field>
-                                <Field className="sm:col-span-2">
-                                    <FieldLabel htmlFor="incoming-remarks">Remarks</FieldLabel>
-                                    <Textarea
-                                        id="incoming-remarks"
-                                        name="remarks"
-                                        placeholder="Additional information about this receipt"
-                                        className="min-h-25"
-                                        rows={3}
-                                    />
-                                </Field>
-                            </FieldGroup>
-                        </FieldSet>
+                                <FieldGroup className="grid gap-4 sm:grid-cols-2">
+                                    {/* <Field>
+                                        <FieldLabel htmlFor="incoming-type">Type</FieldLabel>
+                                        <Input
+                                            id="incoming-type"
+                                            name="transaction_type"
+                                            value="IN"
+                                            readOnly
+                                            className="bg-muted"
+                                        />
+                                    </Field> */}
+                                    {/* <Field>
+                                        <FieldLabel htmlFor="incoming-quantity">Quantity</FieldLabel>
+                                        <Input
+                                            id="incoming-quantity"
+                                            name="quantity"
+                                            type="number"
+                                            min={1}
+                                            step={1}
+                                            placeholder="Enter received quantity"
+                                        />
+                                    </Field> */}
+                                    <Field>
+                                        <FieldLabel htmlFor="incoming-date">Date of Transaction</FieldLabel>
+                                        <Input id="incoming-date" name="transaction_at" type="datetime-local" />
+                                    </Field>
+                                    <Field>
+                                        <FieldLabel htmlFor="incoming-posted-date">Date of Posting</FieldLabel>
+                                        <Input
+                                            id="incoming-posted-date"
+                                            placeholder="Assigned when posted"
+                                            readOnly
+                                            className="bg-muted"
+                                        />
+                                    </Field>
+                                    <Field className="sm:col-span-2">
+                                        <FieldLabel htmlFor="incoming-reference">Reference In</FieldLabel>
+                                        <Input
+                                            id="incoming-reference"
+                                            name="reference"
+                                            placeholder="Delivery receipt, invoice, or reference number"
+                                        />
+                                    </Field>
+                                    <Field className="sm:col-span-2">
+                                        <FieldLabel htmlFor="incoming-remarks">Remarks</FieldLabel>
+                                        <Textarea
+                                            id="incoming-remarks"
+                                            name="remarks"
+                                            placeholder="Additional information about this receipt"
+                                            className="min-h-25"
+                                            rows={3}
+                                        />
+                                    </Field>
+                                </FieldGroup>
+                            </FieldSet>
+                        ) : (
+                            <p>Search and select a product to continue...</p>
+                        )}
                     </div>
                 </form>
 
