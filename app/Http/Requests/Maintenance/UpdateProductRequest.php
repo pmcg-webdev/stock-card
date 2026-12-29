@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Role;
 use App\Models\TrackingType;
 use App\Models\Unit;
+use App\Rules\TrackingTypeRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -65,9 +66,9 @@ class UpdateProductRequest extends FormRequest
             // OPTIONAL: Lot and Serial Batch Importing
             'lots' => ['sometimes', 'array', 'list', 'max:100'],
             'lots.*' => ['required', 'array:lot_number,expiry_date'],
-            'lots.*.lot_number' => ['required', 'string', 'max:60'],
+            'lots.*.lot_number' => ['required', ...TrackingTypeRules::NUMBER],
             'lots.*.expiry_date' => [
-                'nullable', 'date_format:Y-m-d', 'after:1000-01-01',
+                ...TrackingTypeRules::EXPIRY_DATE,
                 Rule::prohibitedIf($trackingCode === TrackingType::SERIAL),
             ],
 
@@ -76,7 +77,7 @@ class UpdateProductRequest extends FormRequest
                 Rule::prohibitedIf($trackingCode === TrackingType::LOT)
             ],
             'serials.*' => ['required', 'array:serial_number'],
-            'serials.*.serial_number' => ['required', 'string', 'max:60', 'distinct:ignore_case'],
+            'serials.*.serial_number' => ['required', ...TrackingTypeRules::NUMBER, 'distinct:ignore_case'],
             // 'serials.*.lot_id' => ['nullable', 'integer'],
         ];
     }

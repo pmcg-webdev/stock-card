@@ -9,7 +9,9 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\TrackingType;
 use App\Models\Unit;
+use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\LotSerialService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -158,32 +160,25 @@ class ProductController
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreProductRequest $request, AuditLogger $logger): RedirectResponse
+    public function store(StoreProductRequest $request, AuditLogger $logger, LotSerialService $lotSerials): RedirectResponse
     {
         $data = $request->validated();
+        $actor = $request->user();
 
-        $product = DB::transaction(function () use ($request, $logger, $data) {
+        $product = DB::transaction(function () use ($actor, $logger, $data, $lotSerials) {
             $product = Product::create(
                 Arr::except($data, ['lots', 'serials'])
             );
 
             $logger->record(
-                $request->user(),
+                $actor,
                 AuditAction::ProductCreated,
                 "Created product {$product->code} - {$product->description}.",
                 'products',
                 $product->id,
             );
 
-            // Add Lot/Serial if exisitng  
-            $trackCode = $product->trackingType?->code;
-            
-            if (!empty($data['lots'])) {
-                $this->addLots($product, $data['lots'], $request, $logger);
-            }
-            if ($trackCode === TrackingType::SERIAL && !empty($data['serials'])) {
-                $this->addSerials($product, $data['serials'], $request, $logger);
-            }
+            $this->addProductEntries($product, $data, $actor, $lotSerials);
 
             return $product;
         });
@@ -265,11 +260,17 @@ class ProductController
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateProductRequest $request, Product $product, AuditLogger $logger): RedirectResponse
-    {
+    public function update(
+        UpdateProductRequest $request, 
+        Product $product, 
+        AuditLogger $logger, 
+        LotSerialService $lotSerials
+    ): RedirectResponse {
         $data = $request->validated();
+        $actor = $request->user();
 
-        $product = DB::transaction(function () use ($request, $product, $logger, $data) {
+        $product = DB::transaction(function () use ($actor, $product, $logger, $data, $lotSerials) {
+            $product = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
             $product->fill(
                 Arr::except($data, ['lots', 'serials'])
             );
@@ -287,7 +288,7 @@ class ProductController
                 $product->save();
     
                 $logger->record(
-                    $request->user(),
+                    $actor,
                     AuditAction::ProductUpdated,
                     "Updated product {$product->code} - {$product->description}.",
                     'products',
@@ -311,12 +312,7 @@ class ProductController
                 ]);
             }
 
-            if (!empty($data['lots'])) {
-                $this->addLots($product, $data['lots'], $request, $logger);
-            }
-            if ($trackCode === TrackingType::SERIAL && !empty($data['serials'])) {
-                $this->addSerials($product, $data['serials'], $request, $logger);
-            }
+            $this->addProductEntries($product, $data, $actor, $lotSerials);
 
             return $product;
         });
@@ -423,64 +419,22 @@ class ProductController
         return back()->with('success', "Product {$product->code} activated.");
     }
 
-    private function addLots(Product $product, array $lots, Request $request, AuditLogger $logger): void 
-    {
-        foreach ($lots as $index => $data) {
-            if ($product->requires_expiry && empty($data['expiry_date'])) {
-                throw ValidationException::withMessages([
-                    "lots.{$index}.expiry_date" => 'Expiration date is required.',
-                ]);
-            }
-
-            if ($product->lots()->withTrashed()
-                ->where('lot_number', $data['lot_number'])
-                ->where('expiry_date', $data['expiry_date'] ?? null)
-                ->exists()
-            ) {
-                throw ValidationException::withMessages([
-                    "lots.{$index}.lot_number" => 'This lot number and expiry bucket already exist for the product.',
-                ]);
-            }
-
-            $lot = $product->lots()->create([
-                'lot_number' => $data['lot_number'],
-                'expiry_date' => $data['expiry_date'] ?? null,
-            ]);
-
-            $logger->record(
-                $request->user(),
-                AuditAction::LotCreated,
-                "Created lot {$lot->lot_number} for product {$product->code}.",
-                'lots',
-                $lot->id,
-            );
+    private function addProductEntries(
+        Product $product,
+        array $data,
+        User $actor,
+        LotSerialService $lotSerials,
+    ): void {
+        foreach ($data['lots'] ?? [] as $index => $lot) {
+            $lotSerials->addLot($product, $lot['lot_number'], $lot['expiry_date'] ?? null, $actor, "lots.{$index}");
         }
-    }
 
-    private function addSerials(Product $product, array $serials, Request $request, AuditLogger $logger): void 
-    {
-        foreach ($serials as $index => $data) {
-            if ($product->serials()->withTrashed()
-                ->where('serial_number', $data['serial_number'])
-                ->exists()
-            ) {
-                throw ValidationException::withMessages([
-                    "serials.{$index}.serial_number" => 'This serial already exists for the product.',
-                ]);
-            }
+        if (empty($data['serials']) || $product->trackingType?->code !== TrackingType::SERIAL) {
+            return;
+        }
 
-            $serial = $product->serials()->create([
-                'serial_number' => $data['serial_number'],
-                // 'lot_id' => null,
-            ]);
-
-            $logger->record(
-                $request->user(),
-                AuditAction::SerialCreated,
-                "Created serial {$serial->serial_number} for product {$product->code}.",
-                'serials',
-                $serial->id,
-            );
+        foreach ($data['serials'] as $index => $serial) {
+            $lotSerials->addSerial($product, $serial['serial_number'], $actor, "serials.{$index}");
         }
     }
 }
