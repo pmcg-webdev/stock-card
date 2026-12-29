@@ -72,7 +72,8 @@ Route::middleware('auth')->group(function (): void {
         });
 
         // Transactions
-        Route::inertia('/incoming', 'Transaction/Incoming')->name('incoming');
+        Route::get('/incoming', [IncomingController::class, 'index'])->name('incoming.index');
+        Route::post('/incoming', [IncomingController::class, 'store'])->name('incoming.store');
         Route::get('/incoming/products', [ProductController::class, 'search'])->name('incoming.products');
 
         Route::prefix('products/{product}')->name('products.')->group(function (): void {

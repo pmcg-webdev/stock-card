@@ -30,6 +30,8 @@ enum AuditAction: string
     case LotCreated = 'lot.created';
     case SerialCreated = 'serial.created';
 
+    case IncomingPosted = 'stock.incoming_posted';
+
     public function label(): string
     {
         return match ($this) {
@@ -58,6 +60,7 @@ enum AuditAction: string
 
             self::LotCreated => 'Lot Created',
             self::SerialCreated => 'Serial Created',
+            self::IncomingPosted => 'Incoming Stock Posted',
         };
     }
 
