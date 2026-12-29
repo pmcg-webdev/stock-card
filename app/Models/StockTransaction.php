@@ -37,7 +37,7 @@ class StockTransaction extends Model
     // Relationships
     public function actor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'responsible_user_id');
+        return $this->belongsTo(User::class, 'actor_id');
     }
 
     public function movements(): HasMany

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class StockBalance extends Model
 {
@@ -44,5 +45,10 @@ class StockBalance extends Model
     public function serial(): BelongsTo
     {
         return $this->belongsTo(Serial::class)->withTrashed();
+    }
+
+    public function movements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
     }
 }

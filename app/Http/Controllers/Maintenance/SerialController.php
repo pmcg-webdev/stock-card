@@ -24,7 +24,7 @@ class SerialController
             ],
         ]);
 
-        $query = $product->serials()->withSum('stockBalances as quantity', 'quantity');
+        $query = $product->serials()->withSum('balances as quantity', 'quantity');
 
         match ($filters['status'] ?? 'active') {
             'active'  => $query,
@@ -40,14 +40,14 @@ class SerialController
 
         if (isset($filters['in_stock'])) {
             (bool) $filters['in_stock']
-                ? $query->whereHas('stockBalances', fn ($positions) => $positions->where('quantity', '>', 0))
-                : $query->whereDoesntHave('stockBalances', fn ($positions) => $positions->where('quantity', '>', 0));
+                ? $query->whereHas('balances', fn ($positions) => $positions->where('quantity', '>', 0))
+                : $query->whereDoesntHave('balances', fn ($positions) => $positions->where('quantity', '>', 0));
         }
 
         if (isset($filters['has_lot'])) {
             (bool) $filters['has_lot']
-                ? $query->whereHas('stockBalances', fn ($positions) => $positions->whereNotNull('lot_id'))
-                : $query->whereDoesntHave('stockBalances', fn ($positions) => $positions->whereNotNull('lot_id'));
+                ? $query->whereHas('balances', fn ($positions) => $positions->whereNotNull('lot_id'))
+                : $query->whereDoesntHave('balances', fn ($positions) => $positions->whereNotNull('lot_id'));
         }
 
         return response()->json(
@@ -84,8 +84,8 @@ class SerialController
                 'product.category',
                 'product.unit',
                 'product.trackingType',
-                'stockBalances.lot',
-            ])->loadSum('stockBalances as quantity', 'quantity')
+                'balances.lot',
+            ])->loadSum('balances as quantity', 'quantity')
         );
     }
 
