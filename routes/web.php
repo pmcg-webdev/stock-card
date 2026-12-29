@@ -7,6 +7,8 @@ use App\Http\Controllers\Maintenance\ProductController;
 use App\Http\Controllers\Maintenance\SerialController;
 use App\Http\Controllers\Maintenance\UnitController;
 use App\Http\Controllers\Maintenance\UserController;
+use App\Http\Controllers\StockController;
+use App\Http\Controllers\Transaction\IncomingController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -64,6 +66,11 @@ Route::middleware('auth')->group(function (): void {
 
     // Inventory tracking methods
     Route::middleware('role:ENCODER')->group(function (): void {
+        Route::prefix('api/products')->name('api.products.')->group(function (): void {
+            Route::get('/search', [StockController::class, 'products'])->name('search');
+            Route::get('/{product}/entries', [StockController::class, 'entries'])->name('identifiers');
+        });
+
         // Transactions
         Route::inertia('/incoming', 'Transaction/Incoming')->name('incoming');
         Route::get('/incoming/products', [ProductController::class, 'search'])->name('incoming.products');
